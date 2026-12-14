@@ -2,7 +2,7 @@
 
 -- Setup plugin loader {{{2
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	vim.fn.system({
 		"git",
 		"clone",
@@ -1357,7 +1357,7 @@ vim.api.nvim_set_hl(0, "IncSearch", vim.api.nvim_get_hl(0, {name = "Search"}))
 vim.api.nvim_create_autocmd("TextYankPost", {
 	pattern = "*",
 	callback = function()
-		vim.highlight.on_yank {
+		vim.hl.hl_op {
 			higroup = "IncSearch",
 			timeout = 350,
 		}
@@ -1653,7 +1653,7 @@ local function lsp_on_attach(client, bufnr)
 			noremap = true,
 			silent = true,
 			desc = desc,
-			buffer = bufnr,
+			buf = bufnr,
 		})
 	end
 
@@ -1898,11 +1898,11 @@ vim.keymap.set('n', '<leader>xx', ':Trouble diagnostics toggle<cr>', {desc = "Di
 vim.keymap.set('n', '<leader>xl', ':Trouble loclist toggle<cr>', {desc = "Location list"})
 vim.keymap.set('n', '<leader>xq', ':Trouble qflist toggle<cr>', {desc = "Quickfix list"})
 vim.keymap.set('n', '<leader>xn', function()
-	vim.diagnostic.goto_next({float = false, wrap = false})
+	vim.diagnostic.jump({count = 1, wrap = false})
 end, {desc = "Next diagnostic"})
 
 vim.keymap.set('n', '<leader>xN', function()
-	vim.diagnostic.goto_prev({float = false, wrap = false})
+	vim.diagnostic.jump({count = -1, wrap = false})
 end, {desc = "Previous diagnostic"})
 
 -- Snacks {{{1

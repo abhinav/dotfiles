@@ -1,13 +1,9 @@
 -- Reformat and organize imports on save.
 
 local goFormatAndImports = function(wait_ms)
-	if vim.lsp.buf.format == nil then
-		vim.lsp.buf.formatting_sync(nil, wait_ms)
-	else
-		vim.lsp.buf.format({
-			timeout_ms = wait_ms,
-		})
-	end
+	vim.lsp.buf.format({
+		timeout_ms = wait_ms,
+	})
 
 	local params = vim.lsp.util.make_range_params(0, 'utf-8')
 	params.context = {only = {"source.organizeImports"}}

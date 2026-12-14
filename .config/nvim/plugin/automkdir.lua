@@ -2,14 +2,14 @@
 -- automatically create the parent directory.
 
 local uri_re = vim.regex([[\v^\w+\:\/]])
-local uv = vim.loop
+local uv = vim.uv
 
 local automkdir = function(args)
 	local file = args.file
 	local buf = args.buf
 
 	-- skip non-standard buffers and URIs.
-	local btype = vim.api.nvim_buf_get_option(buf, 'buftype')
+	local btype = vim.bo[buf].buftype
 	if btype ~= '' or uri_re:match_str(file) then
 		return
 	end

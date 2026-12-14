@@ -6,12 +6,12 @@ local dirbuf = require('dirbuf')
 
 vim.keymap.set('n', '<C-V>', function()
 	dirbuf.enter('vsplit')
-end, {buffer = true, desc = "Open in a vertical split"})
+end, {buf = 0, desc = "Open in a vertical split"})
 
 vim.keymap.set('n', '<C-H>', function()
 	dirbuf.enter('split')
-end, {buffer = true, desc = "Open in a horizontal split"})
+end, {buf = 0, desc = "Open in a horizontal split"})
 
 vim.keymap.set('n', '<C-T>', function()
 	dirbuf.enter('tabnew')
-end, {buffer = true, desc = "Open in a tab"})
+end, {buf = 0, desc = "Open in a tab"})
