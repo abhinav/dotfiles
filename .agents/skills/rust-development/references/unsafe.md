@@ -8,6 +8,11 @@ They can make the bounds visible to both the reader and the optimizer.
 Unsafe code introduced only for speed needs a meaningful measured benefit
 as well as a soundness argument.
 
+If callers must guarantee that a raw pointer can be dereferenced,
+make the function `unsafe fn` and document those obligations under `# Safety`.
+Encode what construction guarantees in the type, such as `NonNull<T>`
+for a non-null pointer.
+
 Keep necessary unsafe primitives behind an owner
 whose safe interface maintains their invariants.
 A small unsafe block makes an operation visible,
@@ -35,8 +40,8 @@ unsafe fn read_counter(ptr: *const u32) -> u32 {
 
 This illustrates the two contracts, not a reason to wrap ordinary `&u32` reads.
 `# Safety` states what an unsafe caller must establish.
-The local `SAFETY` comment explains why the particular operation's
-preconditions follow from the state available there.
+Give every unsafe block a `// SAFETY:` comment explaining how the local
+state and caller guarantees satisfy the operation's preconditions.
 An unsafe trait likewise needs implementor obligations.
 Keep explicit unsafe blocks inside unsafe functions.
 

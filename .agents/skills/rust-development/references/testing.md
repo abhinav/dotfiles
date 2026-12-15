@@ -21,16 +21,33 @@ Do not widen production visibility to fit a test directory.
 Choose the test that detects a failure of the supported contract;
 Rust's test layout does not make integration tests universally preferable.
 
+## Check what the operation changed
+
+Assert the promised effects alongside the return value.
+A cleanup test should detect a method that returns the expected count
+but deletes nothing.
+Exercise the actual production query or mapping, avoiding copies in tests.
+Test the project's behavior, leaving language mechanics, framework behavior,
+and incidental details out of assertions and comments.
+
+Share a new helper where other suites can use the same operation.
+Give relevant fields realistic, mutually consistent values.
+Use conspicuous placeholders for irrelevant details that still satisfy
+the fixture's constraints.
+Pass the time being evaluated as input to deterministic logic.
+
 ## Make failures name the behavior
 
-Use named tests for distinct behaviors.
+Prefer separate `#[test]` functions calling a shared helper over a loop
+through handwritten cases.
+Each can run independently and a failure identifies the case.
+Keep loops over a production inventory such as every registered resource
+or enum variant, so additions receive coverage automatically.
 When the project already uses [rstest](https://docs.rs/rstest/latest/rstest/),
 or the user requests it, use rstest for tests that need its parameterized cases,
 fixture injection, or other features.
 A test with no rstest features uses `#[test]` or the project's async test
 attribute, such as `#[tokio::test]`.
-When rstest is not already in use or requested, ordinary named tests
-or small case loops with informative assertion messages are sufficient.
 
 Choose scenario grouping before case syntax, including loop/table conversions
 to rstest.
@@ -62,22 +79,14 @@ the distinction and every case runs the same check:
 
 ```rust
 use rstest::rstest;
-use std::num::IntErrorKind;
 
-/// Checks decimal conversion and its failure categories.
+// The application's parse_port rejects zero even though it fits in a u16.
 #[rstest]
-#[case::decimal("17", Ok(17))]
 #[case::leading_zeroes("004", Ok(4))]
-#[case::empty("", Err(IntErrorKind::Empty))]
-#[case::overflow("65536", Err(IntErrorKind::PosOverflow))]
-fn parses_u16(
-    #[case] input: &str,
-    #[case] expected: Result<u16, IntErrorKind>,
-) {
-    assert_eq!(
-        input.parse::<u16>().map_err(|error| error.kind().clone()),
-        expected,
-    );
+#[case::reserved("0", Err(PortError::Reserved))]
+#[case::overflow("65536", Err(PortError::OutOfRange))]
+fn parses_port(#[case] input: &str, #[case] expected: Result<u16, PortError>) {
+    assert_eq!(parse_port(input), expected);
 }
 ```
 
@@ -112,7 +121,6 @@ Choose that representation from the project's existing libraries using
 For a project using `anyhow`:
 
 ```rust
-/// Checks that saved settings can be read back.
 #[test]
 fn settings_round_trip() -> anyhow::Result<()> {
     // Fallible setup, operation, and assertions omitted.

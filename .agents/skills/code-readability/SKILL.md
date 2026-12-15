@@ -31,22 +31,24 @@ Judge the combined costs:
 - Reconstruction load: purpose, invariants, ownership, ordering, and domain facts
   inferred because they are missing where needed.
 
-Names, types, helpers, comments, and modules help only when readers can rely
-on them at the needed scale to replace details with a concept or retire facts.
-Judge the task, relationships, and representation rather than counting facts.
-A helper can shorten an expression while adding navigation and reconstruction;
-assess net load across the path, not one line.
+Judge what readers must keep in mind across the path, not how many facts appear.
+A helper can shorten an expression while adding navigation and reconstruction.
+Prefer the form a reader can follow on the first pass, even if it takes more lines.
+In a readability rewrite, preserve observable behavior,
+including the order of effects and what gets logged.
 
 Compiler inference and implicit conventions do not establish reader understanding.
 Expose a value's role, relevant type, and governing condition where otherwise
 the reader must recover them from distant declarations or later use.
 Use a local name, type annotation, or explicit construct to remove that work;
 leave information implicit when the current context already makes it clear.
-Read a representative call without its implementation: can the reader tell
-what each result means and which operation can use it next?
-Name fields or alternatives when callers must decode positions, missing values,
-or empty collections by convention.
-Keep familiar combinations when their meanings are already clear.
+
+Read a call without opening the callee.
+Could two arguments trade places without looking wrong?
+Can the reader tell what each result means and which operation can use it next?
+Name the roles or alternatives when meaning depends on a position, slice bound,
+flag, missing value, or empty collection.
+Keep familiar combinations when their meanings are clear.
 
 ## Help the reader release attention
 
@@ -68,8 +70,10 @@ Keep explicit progress data when the supported operation must resume across call
 persist a checkpoint, or respond to transitions that do not fit that control structure.
 Choose from the operation's contract; grouping working data in a type
 does not require a phase field.
-A longer visible sequence can be clearer than a compressed expression or chain of calls
-when it exposes decisions and state transitions.
+
+If readers must unpack an expression from the inside out to follow several
+transformations or decisions, name intermediate values in evaluation order.
+Keep familiar idioms and chains that already make the steps clear.
 
 ## Keep context and language local
 
@@ -90,6 +94,11 @@ If a representative change repeatedly crosses boundaries replacing no knowledge,
 regroup code or deepen its owner.
 If an authoritative convention prevents that, expose the tradeoff and seek a decision.
 
+Check each name against what the code establishes at that point.
+For example, a queue can confirm acceptance while completion is still pending.
+If a name is hard to choose, check whether the code conflates distinct states
+or responsibilities.
+
 Use one stable term per domain concept across names, types, comments,
 and neighboring modules; add terms only for meaningful distinctions.
 If representation changes but the concept does not, retain its term
@@ -107,13 +116,11 @@ Expose consequential implicit behavior at the boundary where maintainers must re
 
 ## Make boundaries replace knowledge
 
-Each helper, type, class, module, or service adds a name and relationship.
-A contract earns callers' reliance when it replaces implementation knowledge
-and lets the reader stop.
-A complete domain operation, invariant, or shared policy can do this;
-function length alone cannot.
-If callers still reconstruct implementation or coordinate details it claims to own,
-the boundary moves complexity rather than containing it.
+Plain records can earn their place just by naming related values.
+Judge a behavioral boundary by what its callers no longer need to understand.
+A short function can hide an invariant or shared policy.
+Even a long one helps little if callers must reconstruct its implementation
+or coordinate the details it claims to own.
 
 Within one owner, private methods can outline a complex operation.
 Keep a phase separate when its name and contract explain its role and relevant effects,
@@ -124,17 +131,12 @@ repeated caller/callee alternation to reconstruct one decision suggests poor dec
 Keep sequencing, branches, and failure paths visible in the outline,
 and phase implementations near the operation.
 
-Two illustrative cases in pseudocode:
+Try reading the body in place when a helper just forwards a call,
+splits a nearby condition from its consequence, or tells its caller
+when to skip an iteration or return.
+Inline it if that makes the decision easier to follow.
+Keep a helper that owns a domain decision even when its caller acts on the result.
 
-```text
-if isReady(...):       # private prerequisites for only this nearby submit
-    submit(...)
-
-ledger.post(entry)     # atomic; hides locking and storage behind all-or-nothing
-```
-
-The prerequisite-only helper splits one decision across two places.
-Judge replaced knowledge for the task, not lines behind the boundary.
 When this diagnosis calls for inlining, deepening a boundary,
 changing ownership, or reorganizing dependencies, load and apply `$code-design`.
 Use readability to identify the cost and design guidance to choose the remedy.

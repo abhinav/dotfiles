@@ -48,6 +48,13 @@ avoid large inline module trees that place all implementation in one file.
 Do not split every type into its own file or fragment one cohesive operation
 solely to meet a size target.
 
+Repeated prefixes can reveal a missing domain level.
+Use modules and enums to express the hierarchy readers actually navigate.
+Keep a type and its inherent methods together, usually in one `impl`,
+with public operations before the private helpers they call.
+Keep a local `fn`, `const`, `use`, or error type inside its only consumer
+when that makes the relationship easier to see.
+
 ## Own complete operations
 
 When several paths must change for the same domain rule,
@@ -57,7 +64,21 @@ Accept the common facts rather than either caller's larger workflow request.
 Keep callers' distinct admission, retries, and publication lifecycles with them.
 Share a predicate alone when callers genuinely own the remaining sequence;
 share the sequence when its ordering is part of the common invariant.
-Similar syntax with different policies is not a shared operation.
+Move retry or error classification into the callee when all callers
+must apply the same policy.
+
+Prefer separate entry points when callers always know which operation
+they mean and a mode would branch between different workflows.
+Allow similar code when the rules change independently.
+Keep a real runtime choice as data.
+Pass interchangeable implementations of a dependency to the same operation.
+
+Use the underlying domain concept when it generalizes at no extra cost,
+even for a first caller.
+For example, a device lookup can take the existing device kind instead
+of assuming every device is a scanner.
+Avoid speculative knobs, generic bounds, and wrappers that reproduce
+a dependency's interface operation by operation.
 
 When reuse requires changing facts to enter another workflow,
 then discarding or undoing parts of its result,
@@ -108,9 +129,7 @@ use crate::{archive, lease};
 
 /// Resources used while processing an archive.
 struct Worker {
-    /// Source of archive records.
     records: archive::Reader,
-    /// Pool from which processing leases are acquired.
     leases: lease::Pool,
 }
 ```
@@ -125,6 +144,25 @@ Choose from the concept's use at representative callers,
 not a blanket preference for short names or qualified imports.
 When reviewing names, inspect the imports and resulting use-site spellings
 alongside the declarations.
+
+Check re-exports too.
+A glob import can remove the context a short name needs.
+Change a name only for a specific improvement.
+
+Use the project's vocabulary, spelling out ambiguous abbreviations.
+Keep distinguishing terms even when a shorter form is common elsewhere.
+Give sibling operations the same verb, and use established suffixes to
+show how their inputs or effects differ.
+Name maps for their values, as in `orders_by_customer`.
+
+Test a name against the facts a caller can infer from it.
+Distinguish a request from completion (`stop_requested` versus `stopped`),
+temporary pauses from irreversible transitions, and deliberate skips
+from work blocked by a failure.
+Define vague states such as `healthy` or choose the condition actually checked.
+Make destructive actions and unconnected stubs apparent in their names.
+When a concept is hard to name, explain it in its docs and check whether
+it combines unrelated responsibilities.
 
 Import a trait used by only one function inside that function
 when it makes the source of its methods easier to find.
@@ -199,8 +237,6 @@ For independently evolving consumers, preserve the supported interface
 according to its release or migration contract.
 Additional operations need a distinct supported caller contract or an
 established compatibility obligation.
-Selecting a dependency's native or alternative implementation is an input
-to the same operation.
 Use [Construction](construction.md) to place new inputs and stage substantial
 caller changes.
 

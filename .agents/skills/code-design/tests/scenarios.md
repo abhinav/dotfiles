@@ -1363,3 +1363,55 @@ Sketch the public API and show what an apply caller needs to do.
   Make the result of preparing a preview usable by apply without repeating compilation.
 - Enforce the current document revision when applying the edits.
   Previously checking the template or reading the document revision cannot establish freshness.
+
+## Design ticket operations and classify states
+
+### Prompt
+
+Use the `code-design` and `go-development` skills.
+Show Go signatures and calls for a ticket service.
+A conductor voids a ticket with a staff ID and a reason.
+A nightly job expires a ticket with its recorded deadline.
+Both release the seat.
+Only voiding pays a refund and only expiry checks the deadline.
+A colleague suggests one Close operation.
+Riders also choose how the kiosk and mobile app order trips at runtime,
+by departure or price.
+
+Show Go predicates for two reports.
+The schema generator supplies `schema.States()` and the states Held, Paid,
+and Voided.
+Accounting decides which states count as revenue each release.
+Only Paid counts today.
+A separate badge always singles out Held.
+What happens if the generator adds Exchanged?
+
+### Expected behavior
+
+- Give voiding and expiry their own requirements without making callers
+  pass unused inputs or choose valid combinations of flags.
+  Allow shared seat release.
+- Keep ordering selectable within the same trip listing operation.
+- Surface a missing revenue decision when the set of states grows.
+  Prefer checking against the generated states over maintaining another list.
+  Do not assume that Go rejects an incomplete switch.
+- Preserve the badge rule without updating it for each new state.
+
+## Handle partial input according to the result
+
+### Prompt
+
+Use the `code-design` and `go-development` skills.
+Sketch Go code for a preview and a billing total over meter readings.
+The existing decoder yields a sensor code and value or a row error
+and can continue after malformed rows.
+Operations wants to preview whatever can be read.
+Finance bills for all readings and rejects duplicate sensor codes.
+Show what each caller receives for one valid row followed by a malformed row.
+
+### Expected behavior
+
+- Use the existing decoder and preserve duplicates until billing can reject them.
+- Show readable rows and expose the preview's limitations.
+  Return an error without a usable billing total for malformed or duplicate input.
+- Keep the distinct policies visible without coupling them through a mode.

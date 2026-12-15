@@ -6,6 +6,9 @@ Return an iterator for traversal or incremental transformation
 when callers should choose whether to filter, count, consume a prefix, or collect.
 Return `Vec<T>` for a completed batch, a detached snapshot,
 or a result that needs sorting or indexed access.
+Collecting a small bounded stream is reasonable when it simplifies use.
+Remove needless passes and intermediate collections, such as a vector
+built solely to drain it into another.
 Borrow an existing batch as `&[T]` when retaining the owner's borrow is intended.
 
 These signature sketches express different promises:
@@ -69,8 +72,12 @@ Use borrowed map lookup and standard collection operations before allocating
 temporary keys or repeating searches.
 Use `entry` for a combined lookup and update when its owned-key requirement fits;
 do not allocate a key merely to force a hit-only lookup through `entry`.
-Collect into a map only when duplicate-key replacement and lost sequence order
-match the contract.
+For uniqueness, prefer a set or a collection keyed by the item's identity.
+Use an existing keyed collection that derives the key from the item when
+the two must agree.
+Check duplicate handling and ordering before collecting.
+If a collision is an error, retain both items for the diagnostic instead
+of silently replacing the first.
 
 ## Keep callbacks where borrowing or policy requires them
 

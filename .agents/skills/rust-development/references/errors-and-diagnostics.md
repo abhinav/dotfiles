@@ -37,13 +37,22 @@ rather than making a public variant for each implementation step.
 Retain those distinctions until the handling decision is complete.
 Where callers only propagate and report, use the project's established opaque
 error type, or a lightweight standard-library result when no such type is in use.
-The library choices above apply to both production and test code.
+Classify upstream failures consistently across sibling operations,
+retaining the cause in a shared domain error when useful.
+Translate to transport errors at the boundary.
+Choose HTTP status codes by what the client should do next.
 
 Preserve a cause as an error value when wrapping it.
 Add context where the operation or input becomes known,
 such as the attempted action and relevant path or identifier.
 Converting a cause to a string loses structured inspection and its own sources.
+With `thiserror`, use `#[error(transparent)]` when the source alone
+identifies the failure.
 Avoid repeating the same context at each layer.
+If sending the request and reading the reply can yield the same error,
+give each wrapper a short operation message and retain the source.
+Pass an owned `format!(...)` result directly to a constructor that can
+take it instead of borrowing it for another copy.
 When no error library is in use, a handwritten wrapper can retain that context:
 
 ```rust
@@ -52,7 +61,6 @@ When no error library is in use, a handwritten wrapper can retain that context:
 struct LoadError {
     /// Document whose contents could not be read.
     path: std::path::PathBuf,
-    /// Underlying filesystem failure.
     source: std::io::Error,
 }
 
@@ -103,6 +111,33 @@ rather than parsing its human-facing display text.
 Include enough context for a useful report without exposing credentials,
 private payloads, or other data outside the intended diagnostic contract.
 
+## Write messages for the person who will act
+
+Name what failed, then why.
+Identify the actor when that helps someone fix the problem.
+Include safe identifiers for correlation, both items in a collision,
+and both sources and values in a disagreement.
+Use familiar units and notation, such as hex offsets for a hex dump.
+
+Lead operator status with the affected resource and what happened to it.
+Check product terminology.
+Omit internal components and addresses unless the reader can act on them.
+Support tools may need those details.
+When fallback succeeds, report failed attempts too.
+For example, “Replica B accepted the upload after replica A timed out.”
+For repeated waits, include elapsed time.
+Give each field in a multiline report its own line labeled by source
+or time, such as “state before” and “state after”.
+
+Choose log levels by the condition, even if the process continues.
+Use `error!` for bugs, corruption, or required intervention,
+`warn!` for expected degradation, and `info!` or `debug!` for normal events.
+Describe the failure itself, even when logging from code that records it.
+Use the project's chain formatter and structured fields, including
+`%` and `?` for display and debug where supported, instead of allocating
+strings just to log them.
+Check whether the framework already reports the event.
+
 ## Make panics describe broken invariants
 
 Use `match`, `if let`, or `let ... else` to bind a present or successful value
@@ -115,10 +150,19 @@ if let Some(job) = jobs.pop_front() {
 }
 ```
 
-Return `Result` for expected input, I/O, and operational failures.
-Use a panic for an established invariant violation
-when the operation cannot meaningfully continue under its contract.
-An internal location does not make externally influenced failure an invariant.
+Handle operational failures or return them with context.
+Even an apparently impossible value from a peer, file, or database
+can recur on every restart.
+Reject unusable configuration at startup.
+Skip a bad record only when the contract permits incomplete results
+and the remaining answer is still true.
+For example, if an unreadable row could contain the highest issued number,
+return an error instead of allocating from the largest readable value.
+
+Assert or panic on a broken internal invariant or a forbidden call state.
+State the invariant and include useful values.
+When the distinction is subtle, explain the proof beside an `unwrap`
+or distinguish misuse from operational failure in the types.
 
 When `expect` expresses an invariant, state why the value must exist:
 

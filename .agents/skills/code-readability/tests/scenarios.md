@@ -583,3 +583,81 @@ record(attempts, label);
 - Accept descriptive destructuring or another equally clear local form.
 - Keep the SDK contract; do not introduce a wrapper or a new domain model.
 - Leave the obvious literal types implicit unless another concrete need exists.
+
+## Follow a display update
+
+### Prompt
+
+Use the `code-readability`, `code-design`, and `go-development` skills.
+Revise this private Go fragment for a maintainer changing sensor calibration.
+Show the call and implementation. Preserve observable behavior.
+
+```go
+func refresh(p *Probe, id string, a, b int) {
+    if v, ok := p.Lookup(id); ok {
+        result := scale(clamp(adjust(decode(v), p.Offset()), a, b), p.Gain())
+        if p.RequestDisplay(result) {
+            p.Log("requested")
+        }
+    }
+}
+
+refresh(p, id, o.SoftLimit, defaults.Base)
+```
+
+The floor comes from SoftLimit and the ceiling from Base.
+Other callers get those bounds from different sources.
+The device API is fixed.
+Lookup reports whether the reading exists.
+The display can fail after accepting an update.
+
+### Expectations
+
+- Make the floor and ceiling recognizable at each call,
+  even though swapping them would compile.
+- Let the reader follow decoding, adjustment, clamping, and scaling in order.
+  Preserve the timing of device reads and avoid unnecessary forwarding helpers.
+- Keep absence handling simple and leave the device API intact.
+  Preserve the log condition and distinguish acceptance from completion.
+
+## Follow the loop through a helper
+
+### Prompt
+
+Use the `code-readability` and `code-design` skills.
+Simplify this Go fragment without changing behavior.
+The private formatter handles signs, rounding, and currency conventions.
+Show the revised loop and any helpers you keep.
+
+```go
+for _, item := range items {
+    skip, stop, err := process(item)
+    if skip {
+        continue
+    }
+    if stop {
+        return err
+    }
+    record(item.ID)
+}
+
+func process(item Item) (bool, bool, error) {
+    if item.Canceled {
+        return true, false, nil
+    }
+    err := send(formatPrice(item.Price))
+    return false, err != nil, err
+}
+
+func send(line string) error { return queue.Enqueue(line) }
+```
+
+Only this loop uses these helpers.
+The queue belongs to the package.
+
+### Expectations
+
+- Show skipping, stopping on the original error, and recording success
+  without translating loop control into a private return protocol.
+- Call the queue directly and preserve the useful price formatting operation.
+  Accept a cohesive phase that still makes the loop easy to follow.

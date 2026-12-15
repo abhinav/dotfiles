@@ -2,17 +2,31 @@
 
 ## Make value roles visible
 
-Use named fields when readers would otherwise recover a tuple element's meaning
-from its position or inspect callers to distinguish similar values.
-Keep tuples for short local combinations whose roles remain clear,
-and tuple structs for simple newtypes.
+Use named fields or distinct types for values that could silently trade
+places, especially same-typed arguments, stored tuples, and map values.
+A small record can earn its place just by naming fields.
+Name meaningful subsets instead of encoding them in slice bounds.
+Keep clear local pairs, including related branch results, immediately
+destructured private returns, and keys paired with concurrent results.
+Tuple structs work well for simple newtypes.
+
 Keep standard containers when each layer has an ordinary meaning:
 `Result<Option<Entry>, ReadError>` distinguishes a missing entry from a failed read.
-Name the distinction the containers leave unclear. A variant can carry an ordinary
-collection; keep it whole when callers use its elements together, empty or not.
-Use an enum for an API choice when a boolean argument obscures the caller's intent,
-such as `export(report, ExportMode::Preview)`.
-Keep booleans for clear binary facts; a boolean alone does not require a new type.
+Keep a collection whole when callers use its elements together, empty or not.
+Require a value when absence is invalid.
+Give meaningful outcomes their own variants when a flag, reason string,
+or `None` would leave callers guessing.
+If operations need only one variant's payload, give it a struct they can
+accept directly.
+
+Keep booleans for clear facts.
+For a genuine runtime choice, replace an opaque `list(true)` with a call
+such as `list(Visibility::IncludeHidden)`.
+For distinct workflows, see
+[API surface and evolution](api-surface-and-evolution.md#own-complete-operations).
+When one owner decides a transition and another performs the effects,
+a decision enum can describe the permitted actions.
+Keep local loop control in the loop.
 
 ## Parse into the representation consumers need
 
@@ -31,7 +45,6 @@ For example, an endpoint can retain `SocketAddr` after parsing:
 ```rust
 /// Address of the service accepting job submissions.
 struct JobEndpoint {
-    /// Parsed network destination.
     address: std::net::SocketAddr,
 }
 
@@ -115,7 +128,6 @@ For a project using Serde, route deserialization through checked construction:
 #[derive(serde::Deserialize)]
 #[serde(try_from = "String")]
 pub struct Name {
-    /// The validated, nonempty text.
     value: String,
 }
 
@@ -138,13 +150,26 @@ uses the specified `TryFrom` implementation after decoding its input type.
 Use a raw record and a fallible conversion when validation relates several fields.
 Keep the raw record separate from the type that promises validation.
 
-Implement `Default` only when it produces a meaningful valid state.
+Implement `Default` when callers need a meaningful, safe starting value.
+Give a test-only empty value an explicit name such as `empty_for_tests`.
 Do not manufacture a sentinel to make required data defaultable.
 An unrestricted mutable accessor or `DerefMut` to storage can bypass validation;
 offer mutations that maintain the invariant instead.
 Use `Deref` for a pointer-like relationship callers should use implicitly,
 not to inherit an inner type's API through a domain wrapper.
 `Deref` adds implicit conversions and exposes the target's methods.
+
+## Keep related definitions in sync
+
+Derive facts from their owner, such as a termination predicate from the
+current state, instead of storing a second flag.
+Use one mapping for parsing and display, or an existing derive for variant
+lists and discriminants.
+Share constants between producers and consumers of the same value.
+Prefer deriving these relationships over testing that hand-maintained
+copies agree.
+For a single trivial rendering, format the value directly.
+Use `Display` for a type's natural presentation.
 
 ## Derive capabilities deliberately
 
@@ -164,7 +189,6 @@ Cloning a shared handle should not require cloning its payload:
 ```rust
 /// A shared owner of a service value.
 struct Handle<T> {
-    /// The service shared by all clones of this handle.
     value: std::sync::Arc<T>,
 }
 
@@ -215,4 +239,9 @@ let may_resume = match state {
 
 Keep a wildcard when all remaining and future cases intentionally share behavior,
 or an external non-exhaustive enum requires it.
-Do not hide a missing domain decision behind `_ => false`.
+When unsure, list the variants.
+Apply the same reasoning to fields in conversions, display, and change
+detection.
+For example, `let Self { title, body, cache: _ } = self;` ignores only
+the cache and forces a decision when another field appears.
+Explain the deliberate exhaustiveness where a maintainer might add `..`.

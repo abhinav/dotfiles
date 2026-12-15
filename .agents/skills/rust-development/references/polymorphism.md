@@ -5,8 +5,9 @@
 Keep a concrete collaborator when its existing API is the useful contract.
 Introduce a trait for substitution, a generic algorithm, or a supported extension
 point; prefer an existing standard trait when its semantics fit.
-A trait for every concrete type adds obligations without necessarily hiding
-implementation knowledge.
+If a callback, trait, or generic parameter exists solely to inject a fake,
+say so in its doc comment.
+Keep that substitution narrow and call the remaining code directly.
 
 When a proposed generic collaborator supplies facts for each invocation,
 use [Construction](construction.md#required-inputs)
@@ -29,16 +30,8 @@ fn decode_erased(reader: &mut dyn std::io::Read) -> Result<Document, DecodeError
 
 /// Storage alternatives owned by this application.
 enum Storage {
-    /// Storage on the local filesystem.
-    Local(
-        /// Store used for local reads and writes.
-        LocalStore,
-    ),
-    /// Storage supplied by the configured remote service.
-    Remote(
-        /// Store used for remote reads and writes.
-        RemoteStore,
-    ),
+    Local(LocalStore),
+    Remote(RemoteStore),
 }
 // Supporting types omitted; the functions illustrate alternative interfaces.
 ```

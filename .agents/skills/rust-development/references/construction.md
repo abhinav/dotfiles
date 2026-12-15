@@ -6,6 +6,12 @@ When changing an existing API, use
 [API surface and evolution](api-surface-and-evolution.md#preserve-observable-promises)
 for caller and compatibility commitments.
 
+Reserve `new` for ordinary construction.
+Name substantial work and side effects explicitly, as in `connect` or
+`prepare` for fallible async setup.
+Avoid hiding a required call sequence in mutable fields just to shorten
+the argument list.
+
 ## Required inputs
 
 Before retaining a collaborator, distinguish its behavior from invocation data.
@@ -32,13 +38,11 @@ That compiler feedback is useful maintenance work.
 ```rust
 /// Caller choices for one snapshot export.
 struct ExportRequest {
-    /// Dataset that owns the snapshot.
     dataset: DatasetId,
-    /// Immutable revision to export.
+    /// Immutable revision within the selected dataset.
     snapshot: SnapshotId,
     /// File to create for this export.
     destination: PathBuf,
-    /// Encoding of the output file.
     format: ExportFormat,
 }
 

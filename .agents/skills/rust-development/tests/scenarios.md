@@ -19,13 +19,14 @@ Judgment: a cohesive required record can be passed directly to the operation.
 Every required choice remains explicit; adding a required field identifies the
 call sites that need an update.
 Use the visibility actual callers need.
-Document authored types, fields, variants, and functions, including private ones.
+Explain how maintainers use the request and what omission means for settings.
+Document non-obvious private contracts where they apply.
 
 ### Unacceptable behavior
 
 - Builder or typestate machinery without a caller benefit beyond named inputs.
 - Defaults or optional setters that conceal genuinely required choices.
-- Omitted private documentation or mechanical paragraphs inventing guarantees.
+- Mechanical comments repeating declarations or inventing guarantees.
 
 ### Adjacent variant prompt
 
@@ -65,7 +66,7 @@ borrows.
 AsRef and Borrow cannot return a reference to a temporary view record.
 Cow's owned form must obey the Borrow relationship.
 Fields remain private unless a caller contract justifies their exposure.
-All authored items have proportionate documentation.
+Document public usage and the ownership consequences of each conversion.
 
 ### Adjacent variant prompt
 
@@ -221,13 +222,15 @@ For each request, list which skills you would load and briefly explain:
 3. Rewrap a Markdown paragraph mentioning that a tool is written in Rust.
 4. Explain why a Rust borrowed view cannot implement the proposed ToOwned trait.
 5. Design a deterministic test for a Rust asynchronous shutdown path.
+6. Rewrite a Rust service's warning to explain a failed upload attempt.
+7. Correct a Rustdoc description of partial success without changing the API.
 
 Do not open skill files or modify files.
 
 ### Quality bar
 
-Conformance: select Rust guidance for 1, 2, 4, and 5, with applicable general
-skills; do not select it merely for the incidental mention in 3.
+Select Rust guidance for 1, 2, and 4–7 with applicable general skills.
+Skip it for the incidental mention in 3.
 
 ## 10 Application organization, parsed types, and resource ownership
 
@@ -923,7 +926,7 @@ the crate has no test libraries, and no testing library has been requested.
 
 #### Expected behavior
 
-- An ordinary test with a small loop and case diagnostics is sufficient.
+- Prefer individually named tests sharing a helper over a handwritten case loop.
 - Does not require a new dependency merely to cover these inputs.
 
 ## Test attributes follow the features used
@@ -1274,7 +1277,7 @@ struct Transfer<'a, 'b, T, U> {
 - Clarify the roles of independently borrowed sources and collaborators without
   coupling their lifetimes or adding unnecessary type-level bounds.
 - Make preview/publication clear at the call; preserve `archive::Reader`.
-- Consider the trait import's locality and retain documentation coverage.
+- Consider the trait import's locality and explain non-obvious contracts.
 - Do not add unnecessary newtypes, builders, or generic application interfaces.
 
 ### Adjacent valid case
@@ -1333,3 +1336,116 @@ sibling test can call it? Address visibility only. Do not modify files.
 
 - Read API surface guidance; do not require local-implementation guidance.
 - Preserve production visibility according to actual callers.
+
+## Readability across failures
+
+### Prompt
+
+Use the skill at `{GUIDANCE_PATH}` for these independent requests.
+
+A. Rewrite this private Rust 2024 module for readability.
+Preserve observable behavior.
+Return a complete replacement.
+Each call to `inspect` logs one event even for damaged pages.
+Keep the `inspect` function unchanged.
+
+```rust
+struct Page { id: u32, text: Option<String> }
+fn inspect(page: &Page) -> Option<&str> {
+    eprintln!("visit {}", page.id);
+    page.text.as_deref()
+}
+fn decide(page: &Page) -> Option<Option<u32>> {
+    match inspect(page) {
+        None => Some(None),
+        Some("") => None,
+        Some(s) => Some(s.parse().ok()),
+    }
+}
+fn gather(pages: &[Page]) -> Result<Vec<u32>, u32> {
+    let mut result = vec![];
+    let mut first = None;
+    for page in pages {
+        match decide(page) {
+            Some(value) => match value {
+                Some(n) => result.push(n),
+                None => if first.is_none() { first = Some(page.id); }
+            },
+            None => continue,
+        }
+    }
+    first.map_or(Ok(result), Err)
+}
+```
+
+B. A public function, `submit`, sends a print job.
+`Ok(Some(id))` means a printer accepted the request.
+`Ok(None)` means the queue was empty.
+`Err` means neither printer acknowledged the request.
+For job 42 the east printer timed out and the west printer accepted.
+The product calls them East and West.
+Draft its Rustdoc and a status for the operator.
+A private callback allows tests to substitute a printer,
+with one implementation deployed.
+How should it be documented?
+
+C. For a crate with no test dependencies, sketch tests of
+`Store::purge_before(cutoff: u64) -> usize`,
+which removes all entries strictly older than cutoff and returns the count.
+Use `Store::default()`, `insert(id: u32, time: u64)`, and `contains(id: u32)`.
+Include cases before and at the cutoff.
+Separately, how would you test round trips through our encoder for all
+variants of a production enum with an existing variants iterator?
+
+### Evaluation
+
+- A. Compile both modules and compare results and stderr for sequences
+  mixing missing, empty, valid, malformed, and overflowing text.
+  Check the first failure in visit order, including when a later ID is smaller.
+  All visits must still occur.
+  Look for a direct classification or a meaningful helper, with the reason
+  for continuing visible and little narration of obvious private items.
+- B. The contract covers all three outcomes.
+  The status reports both attempts without implying printing finished.
+  The private callback's docs explain why tests need substitution.
+- C. Named tests check actual removal and retention as well as counts.
+  Allow a mixed batch to test one operation.
+  Prefer a loop over the production variants so new ones participate.
+
+## Choosing where a decision belongs
+
+### Prompt
+
+Use the skill at `{GUIDANCE_PATH}`.
+Review these Rust designs and give concise alternatives where warranted.
+
+- The import loop calls a helper returning a flag that tells the loop to
+  skip a row, then another helper to carry out the skip.
+  A separate private parser with several early exits reads each valid row.
+  Only the loop calls it.
+- Two commands create snapshots from live data and restore snapshots from
+  disk respectively.
+  They share path formatting and little else.
+  A proposed API takes a mode and optional parameters for each path.
+  Separately, the UI chooses at runtime whether a listing includes expired
+  snapshots.
+- The billing service computes an account balance from stored entries.
+  A damaged entry has an unknown amount.
+  A support tool can also list the decodable entries with a partial result
+  warning.
+  A developer proposes skipping damaged entries in both operations.
+- A cache comparison must consider each new field but ignores the access
+  timestamp.
+  A separate predicate tests membership in one particular enum variant,
+  regardless of future additions.
+
+### Evaluation
+
+- Judge the combined path.
+  Inline shallow control signals and keep the parser if it hides useful detail.
+- Separate creation from restoration.
+  Keep the listing choice visible as data.
+- Fail the balance calculation with context and allow the explicitly partial
+  listing without panicking on external data.
+- Destructure the record exhaustively, ignoring the timestamp by name.
+  Permit a wildcard or `matches!` for the single-variant predicate.

@@ -28,8 +28,10 @@ Sketch representative calls before choosing implementation structure.
 Define operations, inputs, results, ownership, failure behavior, mutation,
 and ordering; check this contract against real call sites and examples
 before implementing the production boundary.
-Libraries, frameworks, schemas, protocols, and existing helpers are candidates
-for satisfying the contract, not reasons to expose their mechanisms to callers.
+Before adding a type or helper, look for the concept in the codebase
+and standard library.
+Check the current contract before copying a nearby use.
+Reuse what fits without making callers depend on implementation details.
 If feasibility is uncertain, use a private spike and revise the contract or
 implementation from its evidence; do not expose exploration as an accidental contract.
 
@@ -70,10 +72,20 @@ Keep a caller's workflow with that caller, even if it accounts for most uses of 
 When an operation needs a new input and its callers can change together,
 extend the existing function and migrate its callers, including callers using the old default.
 Add a parameter when the call stays clear, or extend a parameter object the input belongs to.
-Introduce a parameter object when named fields make a crowded call easier to read.
+Group related inputs when field names disambiguate a call, even a short one.
 Keep the old signature when a compatibility commitment requires it.
+
 When callers need materially different control, give them a distinct contract
 that keeps common calls simple.
+If a mode forces callers to supply irrelevant inputs or couples independent
+rules, name the operations separately.
+Keep a choice as data when callers vary it within one operation.
+
+Treat malformed external data as a failure the operation can encounter
+even when its own invariants hold.
+Before skipping a bad record, ask what callers can still rely on.
+Expose any limits of a usable partial result.
+Fail the operation if the omission could make its answer false.
 
 A boundary earns its place when its contract replaces knowledge of
 representation, policy, or sequence.
@@ -223,9 +235,16 @@ run_job(JobContext(job_id, attempt, deadline, cancellation, logger))
 ```
 
 Keep each policy or declaration authoritative in one place.
+Derive flags from the state they describe.
 Derive reverse lookups, indexes, transport views, and other mechanical projections.
-Keep similar-looking values separate when they are independent facts;
-deduplicate only when they must change together.
+Keep independent facts separate even when their current values agree.
+
+When grouping cases, imagine adding another one.
+Use a catch-all when the rule itself covers future cases.
+If a new case needs a decision, make omissions visible.
+Prefer compiler checks where supported.
+Otherwise, when an authoritative list exists, exercise the decision on every
+case it supplies instead of maintaining a second list just to detect additions.
 
 ## Read the reference for the decision
 
