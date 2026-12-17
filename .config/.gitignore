@@ -10,23 +10,7 @@
 
 # Neovim
 !/nvim
-!/vim-go
 
 # Self explanatory
-!/atuin
-!/bat
-!/ripgrep
-!/tig
-!/lazygit
-!/alacritty
-!/espanso
 !/mise
-!/git
-!/glow
-!/pitchfork
-!/starship.toml
-!/ghostty
 !/rex
-!/revdiff
-!/treehouse
-!/tuicr

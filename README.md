@@ -48,15 +48,39 @@ To install into a new home, take the following steps:
 
 ## Machine-specific setup
 
-Install [GNU Stow](https://www.gnu.org/software/stow/)
-and inside the sys/ directory, run:
+Install [Determinate Nix](https://docs.determinate.systems/#install-determinate-nix).
+On macOS, also install [Homebrew](https://brew.sh/).
 
-```bash
-cd sys
-stow $system
+### macOS
+
+```sh
+cd ~/home-int
+nix run --inputs-from . nix-darwin#darwin-rebuild -- switch --sudo --flake .#macos
 ```
 
-Where `$system` is the kind of system.
+Open a fresh login shell.
+
+```sh
+cd ~/home-int
+home-manager switch --flake .#macos
+```
+
+For subsequent system switches, use `darwin-rebuild switch --sudo --flake .#macos`.
+
+### Linux
+
+```sh
+cd ~/home-int
+nix run .#system-manager -- switch --sudo --flake .#linux
+```
+
+Open a fresh login shell.
+
+```sh
+cd ~/home-int
+home-manager switch --flake .#aarch64-linux   # ARM64
+home-manager switch --flake .#x86_64-linux    # x86-64
+```
 
 ## License
 

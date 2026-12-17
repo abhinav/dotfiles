@@ -1,7 +1,0 @@
-#!/bin/bash
-
-# Shell-specific activation happens later.
-# This is run earlier in the machinery to get core tools on $PATH.
-if command -v mise >/dev/null 2>&1; then
-	eval "$(mise env)"
-fi

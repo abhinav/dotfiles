@@ -1,18 +1,3 @@
-[tools]
-go = "latest"
-gofumpt = "latest"
-golangci-lint = "latest"
-rust = "latest"
-zig = "latest"
-"github:abhinav/cardamom" = "latest"
-"github:abhinav/tmux-fastcopy" = "latest"
-"github:kunchenguid/treehouse" = "latest"
-"github:umputun/revdiff" = "latest"
-pitchfork = "latest"
-"aqua:benbjohnson/litestream" = "latest"
-"github:joshka/betamax" = "latest"
-"github:bracesdev/layerctl" = "0.3.0"
-
 [settings]
 experimental = true
 go_set_gobin = false

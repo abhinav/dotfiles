@@ -1,9 +1,0 @@
-tap "homebrew/bundle"
-
-cask "1password"
-cask "google-drive"
-cask "obsidian"            # notes
-cask "hammerspoon"         # window management
-cask "karabiner-elements"  # keyboard control
-
-# vim:set ft=ruby:

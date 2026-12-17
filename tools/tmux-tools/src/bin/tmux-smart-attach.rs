@@ -58,10 +58,6 @@ fn run() -> Result<ExitCode, Error> {
     let cli = Cli::parse(env::args_os())?;
     let tmux = Tmux::new();
 
-    if !tmux.server_running()? {
-        tmux.start_server()?;
-    }
-
     let action = Action::choose(tmux.list_sessions()?, &cli.session_name)?;
     let exec_error = match action {
         Action::Attach => tmux.exec_attach_session(&cli.session_name),

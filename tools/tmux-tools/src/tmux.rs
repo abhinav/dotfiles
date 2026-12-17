@@ -131,41 +131,20 @@ impl Tmux {
         }
     }
 
-    /// Reports whether the tmux server is running.
-    pub fn server_running(&self) -> Result<bool> {
-        let status = self
-            .command(["server-info"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()?;
-
-        Ok(status.success())
-    }
-
-    /// Starts the tmux server.
-    pub fn start_server(&self) -> Result<()> {
-        let status = self
-            .command(["start-server"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()?;
-
-        if status.success() {
-            Ok(())
-        } else {
-            Err(Error::TmuxCommandFailed {
-                args: self.args(["start-server"]),
-                status,
-            })
-        }
-    }
-
-    /// Lists currently running tmux sessions.
+    /// Lists the sessions after starting the tmux server if needed.
+    ///
+    /// Startup may restore saved sessions. Both commands run in one sequence
+    /// so an empty server stays alive through the listing.
     pub fn list_sessions(&self) -> Result<impl Iterator<Item = Result<Session>> + 'static> {
+        let args = [
+            "start-server",
+            ";",
+            "list-sessions",
+            "-F",
+            "#S #{session_attached}",
+        ];
         let mut child = self
-            .command(["list-sessions", "-F", "#S #{session_attached}"])
+            .command(args)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -178,7 +157,7 @@ impl Tmux {
         Ok(SessionIter {
             child: Some(child),
             lines: Some(BufReader::new(stdout).lines()),
-            args: self.args(["list-sessions", "-F", "#S #{session_attached}"]),
+            args: self.args(args),
         })
     }
 

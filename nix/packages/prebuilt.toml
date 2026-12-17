@@ -1,0 +1,26 @@
+# Each package pins a version and one archive hash per Nix system.
+# The url-template can include {version} and {target}. The target defaults to the
+# Nix system name when the platform entry omits it.
+# The executable path is relative to the archive root and defaults to the
+# package name. Home Manager installs it as bin/<package name>.
+
+[treehouse]
+version = "3.1.8"
+url-template = "https://github.com/kunchenguid/treehouse/releases/download/v{version}/treehouse-v{version}-{target}.tar.gz"
+platforms.aarch64-darwin = { target = "darwin-arm64", hash = "sha256-AHxVwm4L2LZysakXRl8Gw/idk6Zs0XE2T/tldD0mhgE=" }
+platforms.aarch64-linux = { target = "linux-arm64", hash = "sha256-PRwCyKsTBJcJrOZr5R2Zty/nttC3PQ0O/ZDyJuGqh9E=" }
+platforms.x86_64-linux = { target = "linux-amd64", hash = "sha256-vWIn2Qm6gEYmOuXU4HLMvPQwEMrJ1yibEmISZRDt/u0=" }
+
+[tmux-fastcopy]
+version = "0.15.0"
+url-template = "https://github.com/abhinav/tmux-fastcopy/releases/download/v{version}/tmux-fastcopy_{version}_{target}.tar.gz"
+platforms.aarch64-darwin = { target = "Darwin_arm64", hash = "sha256-13pFwch1cwkz6Fu6Kq8PiTJM3V/BgudKAw3lfzS9H+o=" }
+platforms.aarch64-linux = { target = "Linux_arm64", hash = "sha256-szlm7WY4n6BbK5Cn7HetrkLm4fVNZqpb9wyIjWspkFY=" }
+platforms.x86_64-linux = { target = "Linux_x86_64", hash = "sha256-alRyKW4QTQukk+bWAjJ1SJ/JOoz8m7IAOtRxmVkei8U=" }
+
+[betamax]
+version = "0.4.2"
+url-template = "https://github.com/joshka/betamax/releases/download/betamax-v{version}/betamax-{version}-{target}.tgz"
+platforms.aarch64-darwin = { target = "aarch64-apple-darwin", hash = "sha256-Apm4+94LwaTg4FAzitrU13LfSOCu4lqMwM6xPSWt7NQ=" }
+platforms.aarch64-linux = { target = "aarch64-unknown-linux-gnu", hash = "sha256-lxZBlF/ll4HGWyS8YpFp7aGvAxzglCAgoT8yc843xwM=" }
+platforms.x86_64-linux = { target = "x86_64-unknown-linux-gnu", hash = "sha256-E7C8AK262Kof5ZLlrPp7t2xAy3X24SpkZyYhG1HsswM=" }

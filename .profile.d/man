@@ -1,3 +1,0 @@
-#!/bin/bash
-
-export MANPAGER='nvim -c "set ts=8 nolist nonu nornu noru ls=1" +Man!'

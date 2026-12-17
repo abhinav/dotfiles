@@ -1,8 +1,5 @@
-# netrw
-.netrwhist
-
-# Local dictionary
-/spell
-
-# Lazy
-/lazy-lock.json
+# Home Manager supplies the config and runtime files.
+# Keep snippets in Git and leave Neovim's local state untracked.
+/*
+!/.gitignore
+!/snippets/

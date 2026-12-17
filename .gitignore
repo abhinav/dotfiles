@@ -16,25 +16,13 @@
 # Useful scripts/tools are placed in ~/bin
 !/bin
 
-# shell
-!.aliases
-!.bashrc
-!.bash_profile
-!.profile
-!.profile.d/
-!.zprofile
-!.zsh/
-!.zshenv
-!.zshrc
-!/.p10k.zsh
-/.zsh/rc.d/local
+# nix
+!/flake.nix
+!/flake.lock
+!/nix
 
 # tig
 !.tigrc
-
-# tmux
-!.tmux*.conf
-!/.tmux/
 
 # [n]vim
 !.vimrc
@@ -54,17 +42,11 @@
 /.codex/*
 !/.codex/AGENTS.md
 
-# Rust
-!/.cargo
-/.cargo/*
-!/.cargo/config.toml
-
 # restack
 !/.restack
 
 # Extras
 !/etc
-!/sys
 
 # Don't ignore backup exclusion files.
 !/.backup-exclude

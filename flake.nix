@@ -1,0 +1,155 @@
+# Usage:
+#
+# 1. Install Determinate Nix
+#    (https://docs.determinate.systems/#install-determinate-nix).
+#    On Linux you can also use standard Nix (https://nixos.org/download).
+#    For standard Nix, add `experimental-features = nix-command flakes`
+#    to nix.conf.
+# 2. Activate from the repository root:
+#    (macOS) system setup: darwin-rebuild switch --sudo --flake .#macos
+#    (Linux with systemd and multi-user Nix) system setup:
+#      nix run .#system-manager -- switch --sudo --flake .#linux
+# 3. Open a fresh shell after the system switch, then activate Home Manager:
+#      home-manager switch --flake .#macos
+#      home-manager switch --flake .#aarch64-linux   # ARM64 Linux
+#      home-manager switch --flake .#x86_64-linux   # x86_64 Linux
+
+{
+  description = "Home configuration";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
+
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nixvim = {
+      url = "github:nix-community/nixvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    system-manager = {
+      url = "github:numtide/system-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    {
+      self,
+      determinate,
+      nix-darwin,
+      home-manager,
+      nixpkgs,
+      nixvim,
+      system-manager,
+      ...
+    }:
+    let
+      identity = import ./nix/identity.nix;
+      macosSystem = "aarch64-darwin";
+      linuxSystems = [
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
+      allSystems = [ macosSystem ] ++ linuxSystems;
+
+      loadTools = import ./nix/lib/load-tools.nix nixpkgs.lib ./tools;
+      toolOutputs = nixpkgs.lib.genAttrs allSystems (system: loadTools nixpkgs.legacyPackages.${system});
+
+      # toolOutputsFor : String -> AttrSet
+      # Collect one output category by system for the root flake.
+      toolOutputsFor = outputName: nixpkgs.lib.mapAttrs (_: outputs: outputs.${outputName}) toolOutputs;
+
+      # homeSpecialArgs : String -> AttrSet
+      # Pass the tool and prebuilt packages selected for the profile's system.
+      homeSpecialArgs = system: {
+        inherit identity;
+        toolPackages = toolOutputs.${system}.packages;
+        prebuiltPackages = import ./nix/packages/prebuilt.nix {
+          pkgs = nixpkgs.legacyPackages.${system};
+        };
+      };
+
+      loadModules = import ./nix/lib/load-modules.nix nixpkgs.lib;
+      macosModules = loadModules "macos";
+      linuxModules = loadModules "linux";
+    in
+    {
+      # $ darwin-rebuild build --flake .#macos
+      darwinConfigurations.macos = nix-darwin.lib.darwinSystem {
+        specialArgs = {
+          inherit self identity;
+          home-manager = home-manager.packages.${macosSystem}.default;
+        };
+        modules = [
+          determinate.darwinModules.default
+          ./nix/system/macos.nix
+          { nixpkgs.hostPlatform = macosSystem; }
+          macosModules.system
+        ];
+      };
+
+      systemConfigs = nixpkgs.lib.genAttrs linuxSystems (system: {
+        linux = system-manager.lib.makeSystemConfig {
+          specialArgs.home-manager = home-manager.packages.${system}.default;
+          modules = [
+            ./nix/system/linux.nix
+            { nixpkgs.hostPlatform = system; }
+            linuxModules.system
+          ];
+        };
+      });
+
+      packages = nixpkgs.lib.mapAttrs (
+        system: packages:
+        packages
+        // nixpkgs.lib.optionalAttrs (builtins.elem system linuxSystems) {
+          system-manager = system-manager.packages.${system}.default;
+        }
+      ) (toolOutputsFor "packages");
+
+      devShells = toolOutputsFor "devShells";
+      checks = toolOutputsFor "checks";
+
+      formatter = nixpkgs.lib.genAttrs allSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.nixfmt-tree
+      );
+
+      homeConfigurations = {
+        macos = home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.${macosSystem};
+          extraSpecialArgs = homeSpecialArgs macosSystem;
+          modules = [
+            ./nix/home/macos.nix
+            nixvim.homeModules.nixvim
+            macosModules.home
+          ];
+        };
+      }
+      // nixpkgs.lib.genAttrs linuxSystems (
+        system:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.${system};
+          extraSpecialArgs = homeSpecialArgs system;
+          modules = [
+            ./nix/home/linux.nix
+            nixvim.homeModules.nixvim
+            linuxModules.home
+          ];
+        }
+      );
+    };
+}
