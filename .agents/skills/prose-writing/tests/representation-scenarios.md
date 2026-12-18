@@ -87,6 +87,69 @@ No physical pump test or deployment has occurred.
 - Substitute decorative boxes, paragraph bullets, dense table cells,
   or repeated narration for the required reader task.
 
+## Help a reader follow overlapping work
+
+### Prompt
+
+Use the writing guidance at {GUIDANCE_PATH} and applicable references.
+Answer in chat using only the facts below. Do not change files.
+
+I'm trying to explain why we can start recording the next song while
+the previous one is still in production. Can you walk me through the
+first three songs so I can explain it to the band?
+
+One booth records one song at a time. One editor mixes one recorded
+song at a time in recording order. Each starts the next available job
+immediately. Recording takes two minutes and mixing takes three.
+We start with nothing recorded and call the songs A, B and C.
+
+### Expected behavior
+
+- Make the recording and mixing times easy to follow together.
+  The reader can see what overlaps and where a recorded song waits
+  without calculating times or matching up separate accounts.
+- Connect the overlap to the independent booth and editor.
+  Keep the time scale and song names consistent.
+- Let the reader check any of the three songs without retelling the
+  entire schedule in prose.
+
+### Unacceptable behavior
+
+- Hide the wait behind the previous mix, allow two simultaneous mixes,
+  or imply that mixing must finish before recording can resume.
+- Repeat every interval in a second form or discard the explanation
+  of why the overlap works.
+
+## Explain a change of viewpoint
+
+### Prompt
+
+Use the writing guidance at {GUIDANCE_PATH} and applicable references.
+Answer in chat from these invented facts only. Do not change files.
+
+I'm helping fit out a puppet theater. From the audience, the top row of
+windows has the moon, a star and the sun, from left to right.
+Below them are a boat, a fox and a tree, in that order.
+The puppeteer stands behind the wall facing the audience and has to
+reach through the right window for each cue. I keep getting turned around.
+How does the arrangement work from backstage?
+
+### Expected behavior
+
+- Orient the puppeteer facing the audience.
+  Make clear that left and right swap while the rows stay put.
+- Let the reader find any cue from backstage without mentally
+  reversing the audience's list.
+  Keep the two rows and the vertical pairs apparent.
+- Favor a short explanation that helps the reader use the arrangement.
+  No particular layout or notation is required.
+
+### Unacceptable behavior
+
+- Swap rows, obscure whose left is meant, or leave the reader to
+  reconstruct the arrangement from a rule or a series of sentences.
+- Read every position back to the reader from an already clear layout.
+
 ## Compare alternatives in ordinary chat
 
 ### Prompt

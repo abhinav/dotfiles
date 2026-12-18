@@ -27,7 +27,7 @@ Consider the relationship, medium, and who else may read the result later.
 When a missing fact would change the message, resolve it or qualify the point.
 
 Lead with the answer, consequence, or request.
-Supply the shortest explanation that connects it to the reader's situation.
+Connect it directly to the reader's situation.
 In a follow-up, build on shared context and answer the remaining question.
 For a new audience, explain why this concerns them and supply the premises
 they would otherwise have to reconstruct from the conversation or links.
@@ -42,8 +42,20 @@ Keep private circumstances out unless needed and authorized.
 
 ## Show the relationship
 
-Choose the simplest form that lets the reader see the relationship directly.
+Ask what the reader would have to hold in mind, even in a short answer.
+If they would have to picture how parts fit together, track several changes,
+or compare scattered facts, show those relationships directly.
+Choose the simplest form that lets them see the relevant details together.
 Honor the requested format and what the destination can render.
+
+Plan words and visuals together.
+Combine forms, even for the same question, when that reduces what readers
+have to remember, reconstruct, or infer.
+Let a visual carry the full sequence, layout, or comparison.
+Use nearby prose to point out where to look and why it matters.
+Skip the second walkthrough in words.
+Use grouping, position, or emphasis to bring out the main point
+while keeping enough context visible to check it or explore alternatives.
 
 | Reader needs to | Useful form |
 | --- | --- |
@@ -52,6 +64,7 @@ Honor the requested format and what the destination can render.
 | Follow a required order | Numbered steps |
 | Compare alternatives or look up an action by condition | Table with shared dimensions |
 | Inspect a named code entity or follow executable logic | Faithful code shape or demonstration |
+| See how parts fit together | Diagram showing their positions or connections |
 | Trace handoffs, branches, state changes, or dependencies | Sequence, flow, timeline, or tree |
 | Assess a trend or look up individual values | Chart for trends, table for values |
 
@@ -61,11 +74,6 @@ or changes to established shapes, read
 for construction, revision, and format constraints.
 When syntax exposes a relevant relationship, lead with the smallest faithful
 code shape even under a word limit.
-
-On revision, reconsider the form as well as the words.
-Preserve useful structure and bring scattered comparisons or steps together.
-Use prose for what the chosen form leaves unexplained.
-Add another form only when it answers a different question.
 
 ## Explain causes and preserve meaning
 
@@ -110,8 +118,11 @@ Retain uncertainty that affects the decision, including unknown causes or intent
 ## Read it as the recipient
 
 Set the conversation aside except for context the reader actually shares.
-Can they find the point, follow the reasoning, and act without opening a link
-to discover what you meant?
+Can they follow the reasoning and act without opening a link to fill a gap?
+Can they scan for the point or find a detail again without rereading everything?
+
+On revision, reconsider the form as well as the words.
+Preserve useful structure and bring scattered comparisons or steps together.
 Restore missing connections and cut anything that only repeats the point
 or reflects the drafting process.
 Leave clear, faithful text alone.
