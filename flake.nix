@@ -80,10 +80,17 @@
       };
 
       loadModules = import ./nix/lib/load-modules.nix nixpkgs.lib;
-      macosModules = loadModules "macos";
-      linuxModules = loadModules "linux";
+      macosModules = loadModules ./nix/modules "macos";
+      linuxModules = loadModules ./nix/modules "linux";
     in
     {
+      lib = {
+        inherit loadModules;
+        # An extending flake can override fields here and pass the resulting
+        # identity as a special argument to both its system and home modules.
+        defaultIdentity = identity;
+      };
+
       # $ darwin-rebuild build --flake .#macos
       darwinConfigurations.macos = nix-darwin.lib.darwinSystem {
         specialArgs = {

@@ -1,9 +1,9 @@
-# Load .nix files and directories with default.nix from modules/ and the selected platform.
+# Load .nix files and directories with default.nix from the supplied module root
+# and its selected platform subdirectory.
 # Each entry may contribute a system module, a home module, or both.
 # Merge each contribution here and evaluate it in the receiving configuration.
-lib: platform:
+lib: root: platform:
 let
-  root = ../modules;
   platformDir = lib.path.append root platform;
 
   # Platform directories are loaded only when selected.
