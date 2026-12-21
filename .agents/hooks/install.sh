@@ -54,7 +54,5 @@ install_hook() {
 }
 
 codex_home=${CODEX_HOME:-"$HOME/.codex"}
-claude_config_directory=${CLAUDE_CONFIG_DIR:-"$HOME/.claude"}
 
 install_hook "$codex_home/hooks.json"
-install_hook "$claude_config_directory/settings.json"
