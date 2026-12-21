@@ -14,10 +14,11 @@
         settings = {
           keybinding = {
             universal = {
-              # Quit with uppercase Q only.
-              quit = "Q";
+              # Quit with uppercase Q only,
+              # and never change the directory.
+              quitWithoutChangingDirectory = "Q";
+              quit = "<disabled>";
               quit-alt1 = "<disabled>";
-              quitWithoutChangingDirectory = "<disabled>";
             };
             commits = {
               moveUpCommit = "<alt+k>";
