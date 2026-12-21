@@ -10,13 +10,11 @@
       fi
     '')
 
-    # Load the theme after session setup (550) and before compinit (570).
-    (lib.mkOrder 555 ''
-      source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
-    '')
-
-    # Apply the prompt settings after the shell's local overrides.
+    # Load the theme after Ghostty's shell integration (1000).
+    # Otherwise its hook inserts a continuation marker inside Powerlevel10k's
+    # multiline expansion, leaving literal braces on the first prompt.
     (lib.mkOrder 1050 ''
+      source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
       source ${./p10k.zsh}
     '')
   ];
