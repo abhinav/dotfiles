@@ -46,9 +46,7 @@
   mergetool.vimdiff = {
     # Use nvim as the merge tool and put the "MERGED" file,
     # which names the file to which we're writing the result to the bottom.
-    cmd = ''
-      nvim -d "$LOCAL" "$BASE" "$REMOTE" "$MERGED" -c '$wincmd w' -c 'wincmd J'
-    '';
+    cmd = "nvim -d \"$LOCAL\" \"$BASE\" \"$REMOTE\" \"$MERGED\" -c '$wincmd w' -c 'wincmd J'";
   };
 
   column.ui = "auto";
