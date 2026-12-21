@@ -10,8 +10,45 @@ let
 in
 {
   nixpkgs.source = config.flake.inputs.nixpkgs;
+  imports = [
+    ./options.nix
+    ./spell.nix
+    ./colorscheme.nix
+    ./neovide.nix
+    ./operator/grep.nix
+    ./keymaps
+    ./plugins
+  ];
+
+  globals.netrw_liststyle = 3; # Use the tree listing.
+
+  autoCmd = [
+    {
+      event = [
+        "FocusGained"
+        "BufEnter"
+      ];
+      desc = "Check for external file changes on focus or buffer change";
+      command = "checktime";
+    }
+  ];
+
+  keymaps = [
+    {
+      mode = "n";
+      key = "<leader>xn";
+      action = "<Cmd>lua vim.diagnostic.jump({ count = 1, wrap = false })<CR>";
+      options.desc = "Next diagnostic";
+    }
+    {
+      mode = "n";
+      key = "<leader>xN";
+      action = "<Cmd>lua vim.diagnostic.jump({ count = -1, wrap = false })<CR>";
+      options.desc = "Previous diagnostic";
+    }
+  ];
+
   wrapRc = false;
-  extraConfigLua = builtins.readFile ./init.lua;
 
   # Link runtime files individually so other modules can add files in the same directories.
   extraFiles = lib.listToAttrs (

@@ -21,12 +21,9 @@ local goFormatAndImports = function(wait_ms)
 	end
 end
 
-
-if not vim.env.VIM_GOPLS_DISABLED then
-	vim.api.nvim_create_autocmd("BufWritePre", {
-		pattern = "*.go",
-		callback = function(_)
-			goFormatAndImports(3000)
-		end,
-	})
-end
+vim.api.nvim_create_autocmd("BufWritePre", {
+	pattern = "*.go",
+	callback = function(_)
+		goFormatAndImports(3000)
+	end,
+})
