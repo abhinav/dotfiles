@@ -82,6 +82,22 @@ home-manager switch --flake .#aarch64-linux   # ARM64
 home-manager switch --flake .#x86_64-linux    # x86-64
 ```
 
+## Agent skills
+
+Home Manager links the shared directories in [nix/skills](nix/skills) into
+`~/.agents/skills`. Keep a skill that needs a particular app or platform
+with the module that installs it.
+
+```nix
+home.agents.skills.example = ./skill;
+```
+
+Edit skills at their source and switch the home profile to use the changes.
+
+On an existing Git-managed home, check out this revision there before
+switching so Git removes the previously tracked skill directories.
+Home Manager leaves independently installed skills in place.
+
 ## License
 
 This repository contains just configurations and accompanying scripts

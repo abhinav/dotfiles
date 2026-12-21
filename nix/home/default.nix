@@ -1,5 +1,7 @@
 { config, ... }:
 {
+  imports = [ ../skills ];
+
   # Keep the compatibility defaults selected when this profile was created.
   # Review the Home Manager release notes before changing this value.
   home.stateVersion = "26.11";
