@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
-import ../lazy-plugin.nix lib {
-  package = pkgs.vimUtils.buildVimPlugin {
+let
+  codeview = pkgs.vimUtils.buildVimPlugin {
     pname = "codeview";
     version = "unstable-b48d748d";
     src = pkgs.fetchFromGitHub {
@@ -10,10 +10,23 @@ import ../lazy-plugin.nix lib {
       hash = "sha256-Mp67tKwdlStmiN59qH0eVBBBWDPmipc7AtG+pMbEUuo=";
     };
   };
-  cmd = "Codeview";
-  after.__raw = ''
-    function()
-      require('codeview').setup { diff = { style = 'split' } }
-    end
-  '';
+in
+{
+  imports = [
+    (lib.nixvim.plugins.mkNeovimPlugin {
+      name = "codeview";
+      maintainers = [ ];
+      package = lib.mkOption {
+        type = lib.types.package;
+        default = codeview;
+        description = "Codeview plugin package.";
+      };
+    })
+  ];
+
+  plugins.codeview = {
+    enable = true;
+    lazyLoad.settings.cmd = "Codeview";
+    settings.diff.style = "split";
+  };
 }
