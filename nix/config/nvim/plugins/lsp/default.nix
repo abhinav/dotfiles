@@ -11,41 +11,69 @@
         # Don't spam LSP with changes. Wait a second between updates.
         flags.debounce_text_changes = 1000;
       };
+    }
+    //
+      lib.mapAttrs
+        (
+          _: server:
+          {
+            # Always prefer language servers already on PATH.
+            packageFallback = true;
+          }
+          // server
+        )
+        {
+          bashls.enable = true;
+          pylsp.enable = true;
 
-      bashls.enable = true;
-      gopls = {
-        enable = true;
-        config = {
-          cmd = [
-            "gopls"
-            "-remote=auto"
-          ];
-          settings.gopls = {
-            gofumpt = true;
-            staticcheck = true;
-            hints = {
-              compositeLiteralFields = true;
-              parameterNames = true;
-            };
-            analyses = {
-              # "x.foo = y" when x is a struct value
-              # and not propagated or used afterwards.
-              unusedwrite = true;
-              # Finds some common nil deref issues. This check is resource-heavy.
-              nilness = true;
+          gopls = {
+            enable = true;
+            config = {
+              cmd = [
+                "gopls"
+                "-remote=auto"
+              ];
+              settings.gopls = {
+                gofumpt = true;
+                staticcheck = true;
+                hints = {
+                  compositeLiteralFields = true;
+                  parameterNames = true;
+                };
+                analyses = {
+                  # "x.foo = y" when x is a struct value
+                  # and not propagated or used afterwards.
+                  unusedwrite = true;
+                  # Finds some common nil deref issues. This check is resource-heavy.
+                  nilness = true;
+                };
+              };
             };
           };
+
+          rust_analyzer = {
+            enable = true;
+            config.settings."rust-analyzer" = {
+              completion.postfix.enable = false;
+              checkOnSave = true;
+            };
+          };
+        }
+    //
+      lib.mapAttrs
+        (
+          _: server:
+          {
+            # Optional servers that are not installed by default.
+            # To use, they must be installed on PATH or via nixpkgs.
+            package = null;
+          }
+          // server
+        )
+        {
+          starpls.enable = true;
+          zls.enable = true;
         };
-      };
-      pylsp.enable = true;
-      rust_analyzer = {
-        enable = true;
-        config.settings."rust-analyzer" = {
-          completion.postfix.enable = false;
-          checkOnSave = true;
-        };
-      };
-    };
 
     # Use LSP omnifunc even if a filetype plugin set its own.
     onAttach = "vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'";
