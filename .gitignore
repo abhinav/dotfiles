@@ -1,34 +1,7 @@
-# Ignore everything by default and whitelist things explicitly.
-/*
-
-!/.gitignore
-!/README.md
-!/tools
-
-# Always ignore
 .DS_Store
 .*.sw?
 /.treehouse
 
-# Useful scripts/tools are placed in ~/bin
-!/bin
-
-# nix
-!/flake.nix
-!/flake.lock
-!/nix
-
-# tig
-!.tigrc
-
-# [n]vim
-!.vimrc
-
-# restack
-!/.restack
-
-# Extras
-!/etc
-
-# Don't ignore backup exclusion files.
-!/.backup-exclude
+# Nix build outputs.
+/result
+/result-*
