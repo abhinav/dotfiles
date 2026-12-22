@@ -1,11 +1,12 @@
 { pkgs, ... }:
 let
+  zig = pkgs.zig_0_17;
   dirList = pkgs.stdenv.mkDerivation {
     pname = "fzf-extra-dir-list";
     version = "0.1.0";
     src = ./.;
 
-    nativeBuildInputs = [ pkgs.zig_0_16 ];
+    nativeBuildInputs = [ zig ];
     doCheck = false;
 
     meta.mainProgram = "fzf-extra-dir-list";
@@ -15,7 +16,7 @@ in
   packages.fzf-extra-dir-list = dirList;
 
   devShells.fzf-extra = pkgs.mkShell {
-    packages = [ pkgs.zig_0_16 ];
+    packages = [ zig ];
   };
 
   checks.fzf-extra-dir-list = dirList.overrideAttrs (_: {
