@@ -51,6 +51,7 @@
             };
           };
 
+          zls.enable = true;
           rust_analyzer = {
             enable = true;
             config.settings."rust-analyzer" = {
@@ -72,7 +73,6 @@
         )
         {
           starpls.enable = true;
-          zls.enable = true;
         };
 
     # Use LSP omnifunc even if a filetype plugin set its own.
