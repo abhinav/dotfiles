@@ -27,11 +27,6 @@
 !/.agents
 /.agents/skills
 
-# Codex
-!/.codex
-/.codex/*
-!/.codex/AGENTS.md
-
 # restack
 !/.restack
 

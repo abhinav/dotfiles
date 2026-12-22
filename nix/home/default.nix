@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  imports = [ ../agents/skills ];
+  imports = [ ../agents ];
 
   # Keep the compatibility defaults selected when this profile was created.
   # Review the Home Manager release notes before changing this value.

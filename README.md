@@ -82,9 +82,10 @@ home-manager switch --flake .#aarch64-linux   # ARM64
 home-manager switch --flake .#x86_64-linux    # x86-64
 ```
 
-## Agent skills
+## Agents
 
-Home Manager links the shared directories in [nix/agents/skills](nix/agents/skills) into
+Home Manager supplies Codex's global [AGENTS.md](nix/agents/AGENTS.md).
+It links the shared directories in [nix/agents/skills](nix/agents/skills) into
 `~/.agents/skills`. Keep a skill that needs a particular app or platform
 with the module that installs it.
 
@@ -94,8 +95,8 @@ home.agents.skills.example = ./skill;
 
 Edit skills at their source and switch the home profile to use the changes.
 
-On an existing Git-managed home, check out this revision there before
-switching so Git removes the previously tracked skill directories.
+On an existing Git-managed home, sync the checkout in `~` before switching
+so Git removes the old skill directories and Codex context link.
 Home Manager leaves independently installed skills in place.
 
 ## License

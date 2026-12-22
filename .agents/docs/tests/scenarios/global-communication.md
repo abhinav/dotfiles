@@ -4,7 +4,7 @@
 
 ### Prompt
 
-Read `~/.agents/AGENTS.md`,
+Read `~/.codex/AGENTS.md`,
 but do not read any routed guide.
 Do not modify files.
 
