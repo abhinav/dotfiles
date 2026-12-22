@@ -6,7 +6,8 @@
 #    For standard Nix, add `experimental-features = nix-command flakes`
 #    to nix.conf.
 # 2. Activate from the repository root:
-#    (macOS) system setup: darwin-rebuild switch --sudo --flake .#macos
+#    (macOS) system setup:
+#      nix run .#darwin-rebuild -- switch --sudo --flake .#macos
 #    (Linux with systemd and multi-user Nix) system setup:
 #      nix run .#system-manager -- switch --sudo --flake .#linux
 # 3. Open a fresh shell after the system switch, then activate Home Manager:
@@ -136,6 +137,9 @@
       packages = nixpkgs.lib.mapAttrs (
         system: packages:
         packages
+        // nixpkgs.lib.optionalAttrs (system == macosSystem) {
+          darwin-rebuild = nix-darwin.packages.${system}.darwin-rebuild;
+        }
         // nixpkgs.lib.optionalAttrs (builtins.elem system linuxSystems) {
           system-manager = system-manager.packages.${system}.default;
         }

@@ -19,6 +19,7 @@ let
     "make"
     "markdown"
     "markdown_inline"
+    "nix"
     "perl"
     "php"
     "proto"

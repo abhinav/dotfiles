@@ -19,7 +19,7 @@ On macOS, also install [Homebrew](https://brew.sh/).
 
     ```bash
     # macOS
-    nix run nix-darwin#darwin-rebuild -- switch --sudo --flake .#macos
+    nix run .#darwin-rebuild -- switch --sudo --flake .#macos
 
     # Linux
     nix run .#system-manager -- switch --sudo --flake .#linux
