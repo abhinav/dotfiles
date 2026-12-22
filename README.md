@@ -84,7 +84,7 @@ home-manager switch --flake .#x86_64-linux    # x86-64
 
 ## Agent skills
 
-Home Manager links the shared directories in [nix/skills](nix/skills) into
+Home Manager links the shared directories in [nix/agents/skills](nix/agents/skills) into
 `~/.agents/skills`. Keep a skill that needs a particular app or platform
 with the module that installs it.
 
