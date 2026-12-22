@@ -125,7 +125,10 @@
 
       systemConfigs = nixpkgs.lib.genAttrs linuxSystems (system: {
         linux = system-manager.lib.makeSystemConfig {
-          specialArgs.home-manager = home-manager.packages.${system}.default;
+          specialArgs = {
+            home-manager = home-manager.packages.${system}.default;
+            inherit (self.packages.${system}) system-manager;
+          };
           modules = [
             ./profiles/system/linux.nix
             { nixpkgs.hostPlatform = system; }
