@@ -1,18 +1,39 @@
-# Home
+# dotfiles
 
-Holds my home directory and accompanying dotfiles as a Git repository.
+My system configurations for macOS and Linux.
+Managed with Nix nd friends.
 
 ## Initial setup
 
-To install into a new home, take the following steps:
+Install [Determinate Nix](https://docs.determinate.systems/#install-determinate-nix).
+On macOS, also install [Homebrew](https://brew.sh/).
 
-- Set up the staging directory.
+1. Clone the repository:
 
     ```bash
-    name=MACHINE_NAME
-    cd ~
-    git clone https://github.com/abhinav/home home-int
-    (cd home-int && git checkout -b $name)
+    git clone https://github.com/abhinav/dotfiles ~/dotfiles
+    cd ~/dotfiles
+    ```
+
+2. System setup (requires root).
+
+    ```bash
+    # macOS
+    nix run nix-darwin#darwin-rebuild -- switch --sudo --flake .#macos
+
+    # Linux
+    nix run .#system-manager -- switch --sudo --flake .#linux
+    ```
+
+3. User setup (in a new shell).
+
+    ```bash
+    # macOS
+    home-manager switch --flake .#macos
+
+    # Linux
+    home-manager switch --flake .#aarch64-linux   # ARM64
+    home-manager switch --flake .#x86_64-linux    # x86-64
     ```
 
 - Turn `$HOME` into a Git repository.
@@ -22,83 +43,30 @@ To install into a new home, take the following steps:
     git init -b $name
     ```
 
-- Check out the repository in `$HOME`
-  without adding the staging repository as a remote.
-  Resolve any conflicts.
+## Making changes
 
-    ```bash
-    git fetch ~/home-int
-    git reset FETCH_HEAD
-    ```
+After initial setup, use the following commands:
 
-- Add `$HOME` as a remote to the staging repository.
+- Update system configuration
 
-    ```bash
-    cd home-int
-    git remote add local ~
-    git fetch local
-    ```
+  ```bash
+  # macOS
+  darwin-rebuild switch --sudo --flake .#macos
 
-- Change `denyCurrentBranch` in `$HOME` to be able to push to it
-  from the staging repository.
+  # Linux
+  system-manager switch --sudo --flake .#linux
+  ```
 
-    ```bash
-    git config receive.denyCurrentBranch updateInstead
-    ```
+- Update the user configuration
 
-## Machine-specific setup
+  ```bash
+  # macOS
+  home-manager switch --flake .#macos
 
-Install [Determinate Nix](https://docs.determinate.systems/#install-determinate-nix).
-On macOS, also install [Homebrew](https://brew.sh/).
-
-### macOS
-
-```sh
-cd ~/home-int
-nix run --inputs-from . nix-darwin#darwin-rebuild -- switch --sudo --flake .#macos
-```
-
-Open a fresh login shell.
-
-```sh
-cd ~/home-int
-home-manager switch --flake .#macos
-```
-
-For subsequent system switches, use `darwin-rebuild switch --sudo --flake .#macos`.
-
-### Linux
-
-```sh
-cd ~/home-int
-nix run .#system-manager -- switch --sudo --flake .#linux
-```
-
-Open a fresh login shell.
-
-```sh
-cd ~/home-int
-home-manager switch --flake .#aarch64-linux   # ARM64
-home-manager switch --flake .#x86_64-linux    # x86-64
-```
-
-## Agents
-
-Home Manager supplies Codex's global [AGENTS.md](nix/agents/AGENTS.md) and session hooks.
-It links the shared directories in [nix/agents/skills](nix/agents/skills) into
-`~/.agents/skills`. Keep a skill that needs a particular app or platform
-with the module that installs it.
-
-```nix
-home.agents.skills.example = ./skill;
-```
-
-Edit skills at their source and switch the home profile to use the changes.
-
-On an existing Git-managed home, sync the checkout in `~` before switching
-so Git removes the old skill directories and Codex context link.
-Move the existing `~/.codex/hooks.json` aside before the first switch with managed hooks.
-Home Manager leaves independently installed skills in place.
+  # Linux
+  home-manager switch --flake .#aarch64-linux   # ARM64
+  home-manager switch --flake .#x86_64-linux    # x86-64
+  ```
 
 ## License
 
