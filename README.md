@@ -84,7 +84,7 @@ home-manager switch --flake .#x86_64-linux    # x86-64
 
 ## Agents
 
-Home Manager supplies Codex's global [AGENTS.md](nix/agents/AGENTS.md).
+Home Manager supplies Codex's global [AGENTS.md](nix/agents/AGENTS.md) and session hooks.
 It links the shared directories in [nix/agents/skills](nix/agents/skills) into
 `~/.agents/skills`. Keep a skill that needs a particular app or platform
 with the module that installs it.
@@ -97,6 +97,7 @@ Edit skills at their source and switch the home profile to use the changes.
 
 On an existing Git-managed home, sync the checkout in `~` before switching
 so Git removes the old skill directories and Codex context link.
+Move the existing `~/.codex/hooks.json` aside before the first switch with managed hooks.
 Home Manager leaves independently installed skills in place.
 
 ## License
