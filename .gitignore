@@ -24,9 +24,6 @@
 # [n]vim
 !.vimrc
 
-!/.agents
-/.agents/skills
-
 # restack
 !/.restack
 
