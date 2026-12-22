@@ -19,7 +19,6 @@ in
     pkgs.vimPlugins.vim-abolish
     pkgs.vimPlugins.vim-fetch
     pkgs.vimPlugins.vim-husk
-    pkgs.vimPlugins.vim-manpager
     pkgs.vimPlugins.vim-repeat
     pkgs.vimPlugins.vim-sleuth
     pkgs.vimPlugins.zoxide-vim
