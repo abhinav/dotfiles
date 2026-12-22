@@ -1,13 +1,12 @@
-{ pkgs, ... }:
 {
   plugins = {
     friendly-snippets.enable = true;
     nvim-snippets = {
       enable = true;
-      settings.friendly_snippets = true;
+      settings = {
+        friendly_snippets = true;
+        search_paths = [ "${../snippets}" ];
+      };
     };
   };
-
-  extraPlugins = [ pkgs.vimPlugins.nvim-scissors ];
-  extraConfigLua = "require('scissors').setup()";
 }

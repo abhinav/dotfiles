@@ -1,7 +1,0 @@
-# Ignore everything except...
-/*
-
-!.gitignore
-
-# Neovim
-!/nvim
