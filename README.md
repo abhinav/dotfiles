@@ -36,13 +36,6 @@ On macOS, also install [Homebrew](https://brew.sh/).
     home-manager switch --flake .#x86_64-linux    # x86-64
     ```
 
-- Turn `$HOME` into a Git repository.
-
-    ```bash
-    cd ~
-    git init -b $name
-    ```
-
 ## Making changes
 
 After initial setup, use the following commands:
