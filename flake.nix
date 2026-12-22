@@ -82,6 +82,23 @@
       loadModules = import ./nix/lib/load-modules.nix nixpkgs.lib;
       macosModules = loadModules ./nix/modules "macos";
       linuxModules = loadModules ./nix/modules "linux";
+
+      # mkHome : { system, profile, applicationModule } -> HomeConfiguration
+      mkHome =
+        {
+          system,
+          profile,
+          applicationModule,
+        }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.${system};
+          extraSpecialArgs = homeSpecialArgs system;
+          modules = [
+            profile
+            nixvim.homeModules.nixvim
+            applicationModule
+          ];
+        };
     in
     {
       lib = {
@@ -136,26 +153,18 @@
       );
 
       homeConfigurations = {
-        macos = home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${macosSystem};
-          extraSpecialArgs = homeSpecialArgs macosSystem;
-          modules = [
-            ./nix/home/macos.nix
-            nixvim.homeModules.nixvim
-            macosModules.home
-          ];
+        macos = mkHome {
+          system = macosSystem;
+          profile = ./nix/home/macos.nix;
+          applicationModule = macosModules.home;
         };
       }
       // nixpkgs.lib.genAttrs linuxSystems (
         system:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${system};
-          extraSpecialArgs = homeSpecialArgs system;
-          modules = [
-            ./nix/home/linux.nix
-            nixvim.homeModules.nixvim
-            linuxModules.home
-          ];
+        mkHome {
+          inherit system;
+          profile = ./nix/home/linux.nix;
+          applicationModule = linuxModules.home;
         }
       );
     };
