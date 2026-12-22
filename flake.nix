@@ -54,7 +54,7 @@
       ...
     }:
     let
-      identity = import ./nix/identity.nix;
+      identity = import ./profiles/identity.nix;
       macosSystem = "aarch64-darwin";
       linuxSystems = [
         "aarch64-linux"
@@ -62,7 +62,7 @@
       ];
       allSystems = [ macosSystem ] ++ linuxSystems;
 
-      loadTools = import ./nix/lib/load-tools.nix nixpkgs.lib ./tools;
+      loadTools = import ./lib/load-tools.nix nixpkgs.lib ./tools;
       toolOutputs = nixpkgs.lib.genAttrs allSystems (system: loadTools nixpkgs.legacyPackages.${system});
 
       # toolOutputsFor : String -> AttrSet
@@ -74,14 +74,14 @@
       homeSpecialArgs = system: {
         inherit identity;
         toolPackages = toolOutputs.${system}.packages;
-        prebuiltPackages = import ./nix/packages/prebuilt.nix {
+        prebuiltPackages = import ./packages/prebuilt.nix {
           pkgs = nixpkgs.legacyPackages.${system};
         };
       };
 
-      loadModules = import ./nix/lib/load-modules.nix nixpkgs.lib;
-      macosModules = loadModules ./nix/modules "macos";
-      linuxModules = loadModules ./nix/modules "linux";
+      loadModules = import ./lib/load-modules.nix nixpkgs.lib;
+      macosModules = loadModules ./modules "macos";
+      linuxModules = loadModules ./modules "linux";
 
       # mkHome : { system, profile, applicationModule } -> HomeConfiguration
       mkHome =
@@ -116,7 +116,7 @@
         };
         modules = [
           determinate.darwinModules.default
-          ./nix/system/macos.nix
+          ./profiles/system/macos.nix
           { nixpkgs.hostPlatform = macosSystem; }
           macosModules.system
         ];
@@ -126,7 +126,7 @@
         linux = system-manager.lib.makeSystemConfig {
           specialArgs.home-manager = home-manager.packages.${system}.default;
           modules = [
-            ./nix/system/linux.nix
+            ./profiles/system/linux.nix
             { nixpkgs.hostPlatform = system; }
             linuxModules.system
           ];
@@ -155,7 +155,7 @@
       homeConfigurations = {
         macos = mkHome {
           system = macosSystem;
-          profile = ./nix/home/macos.nix;
+          profile = ./profiles/home/macos.nix;
           applicationModule = macosModules.home;
         };
       }
@@ -163,7 +163,7 @@
         system:
         mkHome {
           inherit system;
-          profile = ./nix/home/linux.nix;
+          profile = ./profiles/home/linux.nix;
           applicationModule = linuxModules.home;
         }
       );

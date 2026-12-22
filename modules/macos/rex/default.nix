@@ -25,7 +25,7 @@
       ];
 
       xdg.configFile.rex = {
-        source = ./config;
+        source = ../../../config/rex;
         recursive = true;
       };
 
