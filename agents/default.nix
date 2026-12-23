@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
 let
-  hooks = pkgs.callPackage ./hooks {};
+  hooks = pkgs.callPackage ./hooks { };
 in
 {
   imports = [ ./skills ];

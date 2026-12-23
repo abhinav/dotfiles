@@ -33,10 +33,6 @@
   # Install declared packages on switch. Leave updates to Homebrew and the apps.
   homebrew = {
     enable = true;
-    casks = [
-      "1password"
-      "google-drive"
-    ];
     onActivation = {
       autoUpdate = false;
       upgrade = false;
