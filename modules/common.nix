@@ -1,8 +1,11 @@
 {
   system = { home-manager, pkgs, ... }: {
-    environment.systemPackages = with pkgs; [
-      dotslash
-    ] ++ [ home-manager ];
+    environment.systemPackages =
+      with pkgs;
+      [
+        dotslash
+      ]
+      ++ [ home-manager ];
   };
 
   home =
@@ -14,37 +17,40 @@
     {
       programs.gh.enable = true;
 
-      home.packages = with pkgs; [
-        # Core
-        age
-        dua
-        fd
-        hyperfine # CLI benchmarks
-        pv
-        scc
-        watch
+      home.packages =
+        with pkgs;
+        [
+          # Core
+          age
+          dua
+          fd
+          hyperfine # CLI benchmarks
+          pv
+          scc
+          watch
 
-        # Text and friends
-        hexyl
-        jq
-        pandoc
-        tree-sitter
+          # Text and friends
+          hexyl
+          jq
+          pandoc
+          tree-sitter
 
-        # Git friends
-        difftastic
-        git-absorb # automatix fixup
-        git-sizer
+          # Git friends
+          difftastic
+          git-absorb # automatix fixup
+          git-sizer
 
-        # Development
-        python3
-        zig
+          # Development
+          python3
+          zig
 
-        # Terminal
-        asciinema
-        asciinema-agg
-        vhs
-      ] ++ [
-        prebuiltPackages.betamax
-      ];
+          # Terminal
+          asciinema
+          asciinema-agg
+          vhs
+        ]
+        ++ [
+          prebuiltPackages.betamax
+        ];
     };
 }
