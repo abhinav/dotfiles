@@ -10,10 +10,9 @@ local function navigate(ctx)
 			'tmux', '-S', socket, 'select-pane', '-' .. directions[ctx.direction],
 			'-t', vim.env.TMUX_PANE,
 		}
-	elseif vim.env.REX_SESSION and vim.env.REX_BLOCK then
-		-- Rex puts its CLI on PATH inside its terminals. Directional focus uses
-		-- the active pane in this session, so call it while this key is handled.
-		command = { 'rex', 'focus', '-s', vim.env.REX_SESSION, ctx.direction, '--wrap' }
+	elseif vim.env.REX_BLOCK then
+		-- Rex resolves a block ID to its session even after the block moves.
+		command = { 'rex', 'focus', '-s', vim.env.REX_BLOCK, ctx.direction, '--wrap' }
 	else
 		return
 	end
