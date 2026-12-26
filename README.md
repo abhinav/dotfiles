@@ -32,8 +32,8 @@ On macOS, also install [Homebrew](https://brew.sh/).
     home-manager switch --flake .#macos
 
     # Linux
-    home-manager switch --flake .#aarch64-linux   # ARM64
-    home-manager switch --flake .#x86_64-linux    # x86-64
+    /run/system-manager/sw/bin/home-manager switch --flake .#aarch64-linux   # ARM64
+    /run/system-manager/sw/bin/home-manager switch --flake .#x86_64-linux    # x86-64
     ```
 
 ## Making changes
