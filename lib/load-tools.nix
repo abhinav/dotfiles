@@ -1,7 +1,6 @@
-# loadTools : Lib -> Path -> Pkgs -> { packages, devShells, checks }
-# Add tool.nix to an immediate subdirectory of toolsDir to register a tool.
-# Each tool is a Nix module that receives { pkgs, ... } for one system.
-# It can define named derivations under packages, devShells, and checks.
+# Collect tool.nix files and contributions from the selected platform's modules.
+# Each contribution is a Nix module that receives pkgs and specialArgs for one
+# system and can define derivations under packages, devShells, and checks.
 # Omitted output sets default to empty. Definitions of the same output name
 # at the same priority produce a module error that names the source files.
 lib: toolsDir:
@@ -12,7 +11,11 @@ let
     (builtins.filter builtins.pathExists)
   ];
 in
-pkgs:
+{
+  pkgs,
+  platformModule,
+  specialArgs ? { },
+}:
 let
   outputOption = lib.mkOption {
     type = lib.types.attrsOf lib.types.package;
@@ -20,7 +23,9 @@ let
   };
 
   evaluated = lib.evalModules {
-    specialArgs = { inherit pkgs; };
+    specialArgs = specialArgs // {
+      inherit pkgs;
+    };
     modules = [
       {
         options = {
@@ -30,7 +35,8 @@ let
         };
       }
     ]
-    ++ toolFiles;
+    ++ toolFiles
+    ++ [ platformModule ];
   };
 in
 {

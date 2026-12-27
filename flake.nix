@@ -64,7 +64,13 @@
       allSystems = [ macosSystem ] ++ linuxSystems;
 
       loadTools = import ./lib/load-tools.nix nixpkgs.lib ./tools;
-      toolOutputs = nixpkgs.lib.genAttrs allSystems (system: loadTools nixpkgs.legacyPackages.${system});
+      toolOutputs = nixpkgs.lib.genAttrs allSystems (
+        system:
+        loadTools {
+          pkgs = nixpkgs.legacyPackages.${system};
+          platformModule = (if system == macosSystem then macosModules else linuxModules).tools;
+        }
+      );
 
       # toolOutputsFor : String -> AttrSet
       # Collect one output category by system for the root flake.

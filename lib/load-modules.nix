@@ -1,6 +1,6 @@
 # Load .nix files and directories with default.nix from the supplied module root
 # and its selected platform subdirectory.
-# Each entry may contribute a system module, a home module, or both.
+# Each entry may contribute modules for the system, home, and platform tools.
 # Merge each contribution here and evaluate it in the receiving configuration.
 lib: root: platform:
 let
@@ -36,11 +36,14 @@ let
             Module to import into the selected platform's standalone
             Home Manager configuration.
           '';
+          options.tools = moduleOption ''
+            Module contributing packages, dev shells, or checks for the selected platform.
+          '';
         }
       ]
       ++ moduleFiles;
     }).config;
 in
 {
-  inherit (mergedModules) system home;
+  inherit (mergedModules) system home tools;
 }
