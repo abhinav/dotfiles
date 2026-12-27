@@ -10,7 +10,7 @@ let
   home = homeFor system [ ../home/linux.nix ];
 in
 {
-  nixosModules.orbstack-builder = {
+  nixosModules.orbstack-builder = { pkgs, ... }: {
     imports = [
       (modulesFor system).system
       inputs.home-manager.nixosModules.home-manager
@@ -24,6 +24,9 @@ in
       extra-platforms = [ "x86_64-linux" ];
       sandbox = true;
     };
+
+    programs.zsh.enable = true;
+    users.users.${identity.username}.shell = pkgs.zsh;
 
     _module.args.home-manager = inputs.home-manager.packages.${system}.default;
     home-manager = {
