@@ -100,12 +100,14 @@
         home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.${system};
           extraSpecialArgs = homeSpecialArgs system;
-          modules = [
-            profile
-            nixvim.homeModules.nixvim
-            applicationModule
-          ];
+          modules = homeModules profile applicationModule;
         };
+
+      homeModules = profile: applicationModule: [
+        profile
+        nixvim.homeModules.nixvim
+        applicationModule
+      ];
     in
     {
       lib = {
@@ -142,6 +144,30 @@
           ];
         };
       });
+
+      nixosModules.orbstack-builder = {
+        imports = [
+          linuxModules.system
+          home-manager.nixosModules.home-manager
+        ];
+
+        nix.settings = {
+          experimental-features = [
+            "nix-command"
+            "flakes"
+          ];
+          extra-platforms = [ "x86_64-linux" ];
+          sandbox = true;
+        };
+
+        _module.args.home-manager = home-manager.packages.aarch64-linux.default;
+        home-manager = {
+          useGlobalPkgs = true;
+          useUserPackages = true;
+          extraSpecialArgs = homeSpecialArgs "aarch64-linux";
+          users.${identity.username}.imports = homeModules ./profiles/home/linux.nix linuxModules.home;
+        };
+      };
 
       packages = nixpkgs.lib.mapAttrs (
         system: packages:

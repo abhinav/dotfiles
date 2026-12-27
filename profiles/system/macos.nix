@@ -30,6 +30,8 @@
   system.primaryUser = identity.username;
   users.users.${identity.username}.home = "/Users/${identity.username}";
 
+  orbstack.nix-builder.enable = true;
+
   # Install declared packages on switch. Leave updates to Homebrew and the apps.
   homebrew = {
     enable = true;

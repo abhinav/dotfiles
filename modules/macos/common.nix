@@ -5,7 +5,6 @@
       "deskpad" # virtual desktop
       "google-chrome"
       "google-drive"
-      "orbstack"
     ];
 
     environment.systemPackages = with pkgs; [
