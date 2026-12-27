@@ -12,6 +12,10 @@
         enableBashIntegration = true;
         enableZshIntegration = true;
         settings = {
+          update = {
+            method = "never";
+          };
+
           keybinding = {
             universal = {
               # Quit with uppercase Q only,
