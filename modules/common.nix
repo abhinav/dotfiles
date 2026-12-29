@@ -46,6 +46,7 @@
           # Development
           python3
           zig
+          fh
 
           # Terminal
           asciinema
