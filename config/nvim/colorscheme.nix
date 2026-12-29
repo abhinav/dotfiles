@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  extpkgs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   colorscheme = "molokai-dark";
   opts.background = "dark";
@@ -6,13 +11,7 @@
   extraPlugins = [
     (pkgs.vimUtils.buildVimPlugin {
       pname = "molokai-dark";
-      version = "unstable-5c176cc5";
-      src = pkgs.fetchFromGitHub {
-        owner = "pR0Ps";
-        repo = "molokai-dark";
-        rev = "5c176cc50a44c0e356f7f15b97857e78236c0194";
-        hash = "sha256-7tgKhkOtnbtbDeTTf52q4aTLfT+LvfnxGbgdnAlC2OA=";
-      };
+      inherit (extpkgs.molokai-dark) src version;
     })
   ];
 

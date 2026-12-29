@@ -1,0 +1,57 @@
+# The lockfile records the exact version and Nix fetch for each source.
+# Templates can use {version} and the named variables for the current platform.
+# Run extpkg set after editing a recipe to apply it to the lockfile.
+
+[betamax]
+fetcher = "fetchurl"
+url = "https://github.com/joshka/betamax/releases/download/betamax-v{version}/betamax-{version}-{slug}.tgz"
+platforms.aarch64-darwin.vars.slug = "aarch64-apple-darwin"
+platforms.aarch64-linux.vars.slug = "aarch64-unknown-linux-gnu"
+platforms.x86_64-linux.vars.slug = "x86_64-unknown-linux-gnu"
+
+[tmux-fastcopy]
+fetcher = "fetchurl"
+url = "https://github.com/abhinav/tmux-fastcopy/releases/download/v{version}/tmux-fastcopy_{version}_{slug}.tar.gz"
+platforms.aarch64-darwin.vars.slug = "Darwin_arm64"
+platforms.aarch64-linux.vars.slug = "Linux_arm64"
+platforms.x86_64-linux.vars.slug = "Linux_x86_64"
+
+[treehouse]
+fetcher = "fetchurl"
+url = "https://github.com/kunchenguid/treehouse/releases/download/v{version}/treehouse-v{version}-{slug}.tar.gz"
+platforms.aarch64-darwin.vars.slug = "darwin-arm64"
+platforms.aarch64-linux.vars.slug = "linux-arm64"
+platforms.x86_64-linux.vars.slug = "linux-amd64"
+
+[codeview]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/chaosteil/codeview"
+
+[deadcolumn-nvim]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/Bekaboo/deadcolumn.nvim"
+
+[fzf-tab-completion]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/lincheney/fzf-tab-completion"
+
+[molokai-dark]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/pR0Ps/molokai-dark"
+
+[tmux-continuum]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/tmux-plugins/tmux-continuum"
+
+[tmux-resurrect]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/tmux-plugins/tmux-resurrect"
+submodules = true
+
+[vim-asciidoctor]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/habamax/vim-asciidoctor"
+
+[visualrepeat]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/vim-scripts/visualrepeat"

@@ -2,7 +2,8 @@
 # and its selected platform subdirectory.
 # Each entry may contribute modules for the system, home, and platform tools.
 # Merge each contribution here and evaluate it in the receiving configuration.
-lib: root: platform:
+{ lib, readModules }:
+root: platform:
 let
   platformDir = lib.path.append root platform;
 
@@ -13,8 +14,6 @@ let
       "macos"
     ]
     ++ lib.optionals (builtins.pathExists platformDir) (readModules platformDir [ ]);
-
-  readModules = import ./read-modules.nix lib;
 
   moduleOption =
     description:

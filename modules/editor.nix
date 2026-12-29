@@ -1,10 +1,11 @@
 {
   home =
-    { pkgs, ... }:
+    { extpkgs, pkgs, ... }:
     {
       programs.nixvim = {
         enable = true;
         imports = [ ../config/nvim ];
+        _module.args = { inherit extpkgs; };
       };
 
       home.sessionVariables = {

@@ -61,6 +61,23 @@ After initial setup, use the following commands:
   home-manager switch --flake .#x86_64-linux    # x86-64
   ```
 
+## Updating external sources
+
+Run `direnv allow` once in the checkout, or use `nix develop`, to get `extpkg`.
+Use `extpkg list` to see the declared sources and locked versions.
+
+```bash
+extpkg set betamax 0.4.2
+extpkg add jq-src https://github.com/jqlang/jq jq-1.7.1
+```
+
+For a direct download, use `extpkg add --fetcher fetchurl NAME URL VERSION`.
+URLs and refs support `{version}`.
+Add platform variables with repeatable `--var SYSTEM.NAME=VALUE` flags.
+Edit [sources.toml](packages/sources.toml) directly for more involved changes,
+then run `extpkg set` with the desired version.
+Commit the manifest and [lockfile](packages/sources.lock.json) together.
+
 ## License
 
 This repository contains just configurations and accompanying scripts

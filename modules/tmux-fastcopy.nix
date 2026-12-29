@@ -4,12 +4,12 @@
       config,
       lib,
       pkgs,
-      prebuiltPackages,
+      extpkgs,
       toolPackages,
       ...
     }:
     let
-      fastcopyPackage = prebuiltPackages.tmux-fastcopy;
+      fastcopyPackage = extpkgs.tmux-fastcopy.mkReleaseBinary { };
       tmuxExe = lib.getExe config.programs.tmux.package;
 
       # Leave the matched text selected in the original pane's copy mode.

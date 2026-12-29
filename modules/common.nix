@@ -11,9 +11,12 @@
   home =
     {
       pkgs,
-      prebuiltPackages,
+      extpkgs,
       ...
     }:
+    let
+      betamax = extpkgs.betamax.mkReleaseBinary { };
+    in
     {
       programs.gh.enable = true;
 
@@ -50,7 +53,7 @@
           vhs
         ]
         ++ [
-          prebuiltPackages.betamax
+          betamax
         ];
     };
 }

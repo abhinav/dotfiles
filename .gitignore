@@ -1,6 +1,8 @@
 .DS_Store
 .*.sw?
 /.treehouse
+/.direnv/
+/.extpkg.lock
 
 # Nix build outputs.
 /result

@@ -1,15 +1,15 @@
 {
   home =
-    { pkgs, prebuiltPackages, ... }:
+    { pkgs, extpkgs, ... }:
     let
-      treehouse = prebuiltPackages.treehouse.overrideAttrs (old: {
-        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.makeWrapper ];
+      treehouse = extpkgs.treehouse.mkReleaseBinary {
+        nativeBuildInputs = [ pkgs.makeWrapper ];
 
         # Apply the update policy to scripts and other callers outside the shell profile.
-        postInstall = (old.postInstall or "") + ''
+        postInstall = ''
           wrapProgram "$out/bin/treehouse" --set TREEHOUSE_NO_UPDATE_CHECK 1
         '';
-      });
+      };
     in
     {
       home.packages = [ treehouse ];

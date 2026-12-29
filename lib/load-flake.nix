@@ -1,3 +1,8 @@
+{
+  loadModules,
+  loadTools,
+  loadExtpkgs,
+}:
 # Assemble flake outputs from shared tools and declarative system profiles.
 # The result is the merged output attrset returned by flake.nix.
 #
@@ -100,20 +105,30 @@ let
     formatter = lib.mapAttrs (system: _: formatter (pkgsFor system)) platforms;
   };
 
-  loadModules = import ./load-modules.nix lib;
   platformModules = lib.genAttrs (lib.unique (lib.attrValues platforms)) (loadModules ../modules);
   modulesFor = system: platformModules.${platforms.${system}};
 
   tools = lib.mapAttrs (
     system: _:
-    loadTools {
+    loadTools ../tools {
       pkgs = pkgsFor system;
       platformModule = (modulesFor system).tools;
+      specialArgs = {
+        extpkgs = externalSources.${system};
+        # Pass the locked store reference to tools that evaluate Nix expressions.
+        nixpkgsPath = inputs.nixpkgs.outPath;
+      };
     }
   ) platforms;
-  loadTools = import ./load-tools.nix lib ../tools;
 
   pkgsFor = system: inputs.nixpkgs.legacyPackages.${system};
+  externalSources = lib.mapAttrs (
+    system: _:
+    loadExtpkgs {
+      pkgs = pkgsFor system;
+      lockFile = ../packages/sources.lock.json;
+    }
+  ) platforms;
 
   # Standalone Home Manager takes this whole argument set. A NixOS profile
   # passes modules and extraSpecialArgs to its embedded Home Manager.
@@ -126,7 +141,7 @@ let
     extraSpecialArgs = {
       inherit identity;
       toolPackages = tools.${system}.packages;
-      prebuiltPackages = import ../packages/prebuilt.nix { pkgs = pkgsFor system; };
+      extpkgs = externalSources.${system};
     };
   };
 in

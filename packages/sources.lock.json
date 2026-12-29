@@ -1,0 +1,193 @@
+{
+  "betamax": {
+    "variants": {
+      "aarch64-darwin": {
+        "args": {
+          "hash": "sha256-Apm4+94LwaTg4FAzitrU13LfSOCu4lqMwM6xPSWt7NQ=",
+          "url": "https://github.com/joshka/betamax/releases/download/betamax-v0.4.2/betamax-0.4.2-aarch64-apple-darwin.tgz"
+        },
+        "fetcher": "fetchurl"
+      },
+      "aarch64-linux": {
+        "args": {
+          "hash": "sha256-lxZBlF/ll4HGWyS8YpFp7aGvAxzglCAgoT8yc843xwM=",
+          "url": "https://github.com/joshka/betamax/releases/download/betamax-v0.4.2/betamax-0.4.2-aarch64-unknown-linux-gnu.tgz"
+        },
+        "fetcher": "fetchurl"
+      },
+      "x86_64-linux": {
+        "args": {
+          "hash": "sha256-E7C8AK262Kof5ZLlrPp7t2xAy3X24SpkZyYhG1HsswM=",
+          "url": "https://github.com/joshka/betamax/releases/download/betamax-v0.4.2/betamax-0.4.2-x86_64-unknown-linux-gnu.tgz"
+        },
+        "fetcher": "fetchurl"
+      }
+    },
+    "version": "0.4.2"
+  },
+  "codeview": {
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-Mp67tKwdlStmiN59qH0eVBBBWDPmipc7AtG+pMbEUuo=",
+          "owner": "chaosteil",
+          "repo": "codeview",
+          "rev": "b48d748d64f157e3fbdf9accccbab7f1459c68dc"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "b48d748d64f157e3fbdf9accccbab7f1459c68dc"
+  },
+  "deadcolumn-nvim": {
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-w7rNw6nZvZQzjyqzX2DJ3a+n1c1re6KFFZx3KoB1vHk=",
+          "owner": "Bekaboo",
+          "repo": "deadcolumn.nvim",
+          "rev": "3610f79f69d0a1c5be2f00c567474a4577bd4ca8"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "3610f79f69d0a1c5be2f00c567474a4577bd4ca8"
+  },
+  "fzf-tab-completion": {
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-qxHvd91QOv4LATikWGaL4AqEM52volP8TCYXhpZKtsA=",
+          "owner": "lincheney",
+          "repo": "fzf-tab-completion",
+          "rev": "7014e0a7cd68fe3530e2f58c45740d17e98f05b8"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "7014e0a7cd68fe3530e2f58c45740d17e98f05b8"
+  },
+  "molokai-dark": {
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-7tgKhkOtnbtbDeTTf52q4aTLfT+LvfnxGbgdnAlC2OA=",
+          "owner": "pR0Ps",
+          "repo": "molokai-dark",
+          "rev": "5c176cc50a44c0e356f7f15b97857e78236c0194"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "5c176cc50a44c0e356f7f15b97857e78236c0194"
+  },
+  "tmux-continuum": {
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-W71QyLwC/MXz3bcLR2aJeWcoXFI/A3itjpcWKAdVFJY=",
+          "owner": "tmux-plugins",
+          "repo": "tmux-continuum",
+          "rev": "0698e8f4b17d6454c71bf5212895ec055c578da0"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "0698e8f4b17d6454c71bf5212895ec055c578da0"
+  },
+  "tmux-fastcopy": {
+    "variants": {
+      "aarch64-darwin": {
+        "args": {
+          "hash": "sha256-13pFwch1cwkz6Fu6Kq8PiTJM3V/BgudKAw3lfzS9H+o=",
+          "url": "https://github.com/abhinav/tmux-fastcopy/releases/download/v0.15.0/tmux-fastcopy_0.15.0_Darwin_arm64.tar.gz"
+        },
+        "fetcher": "fetchurl"
+      },
+      "aarch64-linux": {
+        "args": {
+          "hash": "sha256-szlm7WY4n6BbK5Cn7HetrkLm4fVNZqpb9wyIjWspkFY=",
+          "url": "https://github.com/abhinav/tmux-fastcopy/releases/download/v0.15.0/tmux-fastcopy_0.15.0_Linux_arm64.tar.gz"
+        },
+        "fetcher": "fetchurl"
+      },
+      "x86_64-linux": {
+        "args": {
+          "hash": "sha256-alRyKW4QTQukk+bWAjJ1SJ/JOoz8m7IAOtRxmVkei8U=",
+          "url": "https://github.com/abhinav/tmux-fastcopy/releases/download/v0.15.0/tmux-fastcopy_0.15.0_Linux_x86_64.tar.gz"
+        },
+        "fetcher": "fetchurl"
+      }
+    },
+    "version": "0.15.0"
+  },
+  "tmux-resurrect": {
+    "variants": {
+      "default": {
+        "args": {
+          "fetchSubmodules": true,
+          "hash": "sha256-2ZM23RQps2XO2OYX9NTZj5yIUZEv4ggYzjrJ9RxxLLg=",
+          "owner": "tmux-plugins",
+          "repo": "tmux-resurrect",
+          "rev": "cff343cf9e81983d3da0c8562b01616f12e8d548"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "cff343cf9e81983d3da0c8562b01616f12e8d548"
+  },
+  "treehouse": {
+    "variants": {
+      "aarch64-darwin": {
+        "args": {
+          "hash": "sha256-AHxVwm4L2LZysakXRl8Gw/idk6Zs0XE2T/tldD0mhgE=",
+          "url": "https://github.com/kunchenguid/treehouse/releases/download/v3.1.8/treehouse-v3.1.8-darwin-arm64.tar.gz"
+        },
+        "fetcher": "fetchurl"
+      },
+      "aarch64-linux": {
+        "args": {
+          "hash": "sha256-PRwCyKsTBJcJrOZr5R2Zty/nttC3PQ0O/ZDyJuGqh9E=",
+          "url": "https://github.com/kunchenguid/treehouse/releases/download/v3.1.8/treehouse-v3.1.8-linux-arm64.tar.gz"
+        },
+        "fetcher": "fetchurl"
+      },
+      "x86_64-linux": {
+        "args": {
+          "hash": "sha256-vWIn2Qm6gEYmOuXU4HLMvPQwEMrJ1yibEmISZRDt/u0=",
+          "url": "https://github.com/kunchenguid/treehouse/releases/download/v3.1.8/treehouse-v3.1.8-linux-amd64.tar.gz"
+        },
+        "fetcher": "fetchurl"
+      }
+    },
+    "version": "3.1.8"
+  },
+  "vim-asciidoctor": {
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-dTC+a4VmmmUtKUPwFwc9Gwd9ZyxfhQS2oMp7eFBm9Tw=",
+          "owner": "habamax",
+          "repo": "vim-asciidoctor",
+          "rev": "d45364d662489e0ffcad0e2bc6f41c859ba58799"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "d45364d662489e0ffcad0e2bc6f41c859ba58799"
+  },
+  "visualrepeat": {
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-a2bJ4p8xCbqd8SbOS9Cao7f3NtORBwa8itZiqWFEF8g=",
+          "owner": "vim-scripts",
+          "repo": "visualrepeat",
+          "rev": "8b79362a6009f6433f3c147f0735bfb1d2c2c56c"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "8b79362a6009f6433f3c147f0735bfb1d2c2c56c"
+  }
+}

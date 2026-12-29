@@ -1,16 +1,13 @@
-{ lib, pkgs, ... }:
-let
-  fzfTabCompletion = pkgs.fetchFromGitHub {
-    owner = "lincheney";
-    repo = "fzf-tab-completion";
-    rev = "7014e0a7cd68fe3530e2f58c45740d17e98f05b8";
-    hash = "sha256-qxHvd91QOv4LATikWGaL4AqEM52volP8TCYXhpZKtsA=";
-  };
-in
+{
+  extpkgs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   # Load after Home Manager's fzf integration and the zoxide completion.
   programs.zsh.initContent = lib.mkOrder 990 ''
-    source ${fzfTabCompletion}/zsh/fzf-zsh-completion.sh
+    source ${extpkgs.fzf-tab-completion.src}/zsh/fzf-zsh-completion.sh
 
     # The plugin uses GNU awk's -W interactive, which macOS awk lacks.
     _fzf_bash_completion_awk=${lib.getExe' pkgs.gawk "gawk"}

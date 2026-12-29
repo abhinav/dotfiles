@@ -1,7 +1,5 @@
-{ lib, ... }:
+{ ... }:
 {
-  imports = import ../../../lib/read-modules.nix lib ./. [ "default.nix" ];
-
   keymaps = [
     {
       mode = "n";

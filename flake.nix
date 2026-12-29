@@ -45,7 +45,10 @@
 
   outputs =
     inputs:
-    import ./lib/load-flake.nix {
+    let
+      lib = import ./lib inputs.nixpkgs.lib;
+    in
+    lib.loadFlake {
       inherit inputs;
       identity = import ./profiles/identity.nix;
       platforms = {
@@ -54,6 +57,7 @@
         x86_64-linux = "linux";
       };
       profiles = [
+        ./profiles/development.nix
         ./profiles/system/macos.nix
         ./profiles/system/ubuntu.nix
         ./profiles/system/nix-builder.nix

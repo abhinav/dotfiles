@@ -1,5 +1,6 @@
 { lib, config, ... }:
 let
+  inherit (import ../../lib lib) readModules;
   runtimeFiles = lib.concatMap lib.filesystem.listFilesRecursive [
     ./after
     ./ftdetect
@@ -16,9 +17,11 @@ in
     ./colorscheme.nix
     ./neovide.nix
     ./operator/grep.nix
-    ./keymaps
-    ./plugins
-  ];
+  ]
+  ++ readModules ./keymaps [ ]
+  # Put install-only plugins in common.nix. Configured plugins have their own
+  # .nix file or a directory with default.nix for accompanying Lua files.
+  ++ readModules ./plugins [ ];
 
   globals.netrw_liststyle = 3; # Use the tree listing.
 
