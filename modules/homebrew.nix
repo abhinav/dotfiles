@@ -9,15 +9,25 @@
     };
   };
 
-  homeManager =
-    { lib, pkgs, ... }:
+  macos.homeManager = { pkgs, ... }: {
+    home.sessionVariables.HOMEBREW_PREFIX =
+      if pkgs.stdenv.hostPlatform.isAarch64 then "/opt/homebrew" else "/usr/local";
+  };
+
+  linux.homeManager.home.sessionVariables =
     let
-      host = pkgs.stdenv.hostPlatform;
-      prefix =
-        if host.isDarwin then
-          (if host.isAarch64 then "/opt/homebrew" else "/usr/local")
-        else
-          "/home/linuxbrew/.linuxbrew";
+      prefix = "/home/linuxbrew/.linuxbrew";
+    in
+    {
+      HOMEBREW_PREFIX = prefix;
+      # Keep Linuxbrew's manuals and the default man search path.
+      MANPATH = "${prefix}/share/man:\${MANPATH:+$MANPATH:}";
+    };
+
+  homeManager =
+    { config, lib, ... }:
+    let
+      prefix = config.home.sessionVariables.HOMEBREW_PREFIX;
     in
     {
       # Prefer the home profile for programs that have moved from Homebrew.
@@ -27,16 +37,11 @@
       ];
 
       home.sessionVariables = {
-        HOMEBREW_PREFIX = prefix;
         # Allow automatic update checks once a week.
         HOMEBREW_AUTO_UPDATE_SECS = "604800";
 
         # A trailing colon retains GNU Info's compiled-in search path.
         INFOPATH = "${prefix}/share/info:\${INFOPATH:+$INFOPATH:}";
-      }
-      // lib.optionalAttrs host.isLinux {
-        # Keep Linuxbrew's manuals and the default man search path.
-        MANPATH = "${prefix}/share/man:\${MANPATH:+$MANPATH:}";
       };
 
       # Include Homebrew's completions before Home Manager runs compinit.
