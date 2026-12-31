@@ -11,6 +11,11 @@
         # Don't spam LSP with changes. Wait a second between updates.
         flags.debounce_text_changes = 1000;
       };
+
+      starpls = {
+        enable = true;
+        package = null; # Use starpls only when available on PATH.
+      };
     }
     //
       lib.mapAttrs
@@ -59,20 +64,6 @@
               checkOnSave = true;
             };
           };
-        }
-    //
-      lib.mapAttrs
-        (
-          _: server:
-          {
-            # Optional servers that are not installed by default.
-            # To use, they must be installed on PATH or via nixpkgs.
-            package = null;
-          }
-          // server
-        )
-        {
-          starpls.enable = true;
         };
 
     # Use LSP omnifunc even if a filetype plugin set its own.

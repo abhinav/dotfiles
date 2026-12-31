@@ -37,9 +37,6 @@
     pkgs.vimPlugins.zoxide-vim
 
     # Plugins with explicit upstream pins.
-    (pkgs.vimUtils.buildVimPlugin {
-      pname = "visualrepeat";
-      inherit (extpkgs.visualrepeat) src version;
-    })
+    (extpkgs.visualrepeat.mkVimPlugin { })
   ];
 }

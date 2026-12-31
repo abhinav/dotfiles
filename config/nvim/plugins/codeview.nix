@@ -1,15 +1,8 @@
 {
   extpkgs,
   lib,
-  pkgs,
   ...
 }:
-let
-  codeview = pkgs.vimUtils.buildVimPlugin {
-    pname = "codeview";
-    inherit (extpkgs.codeview) src version;
-  };
-in
 {
   imports = [
     (lib.nixvim.plugins.mkNeovimPlugin {
@@ -17,7 +10,7 @@ in
       maintainers = [ ];
       package = lib.mkOption {
         type = lib.types.package;
-        default = codeview;
+        default = extpkgs.codeview.mkVimPlugin { };
         description = "Codeview plugin package.";
       };
     })

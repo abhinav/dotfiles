@@ -1,15 +1,8 @@
 {
   extpkgs,
   lib,
-  pkgs,
   ...
 }:
-let
-  asciidoctor = pkgs.vimUtils.buildVimPlugin {
-    pname = "vim-asciidoctor";
-    inherit (extpkgs.vim-asciidoctor) src version;
-  };
-in
 {
   imports = [
     (lib.nixvim.plugins.mkVimPlugin {
@@ -17,7 +10,7 @@ in
       maintainers = [ ];
       package = lib.mkOption {
         type = lib.types.package;
-        default = asciidoctor;
+        default = extpkgs.vim-asciidoctor.mkVimPlugin { };
         description = "Vim Asciidoctor plugin package.";
       };
     })

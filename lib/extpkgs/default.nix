@@ -1,5 +1,6 @@
 # loadExtpkgs { pkgs, lockFile } returns one entry per available source.
-# Use entry.src and entry.version for a plugin or a custom derivation.
+# Use entry.src and entry.version for a custom derivation.
+# For a Vim or Neovim plugin, use entry.mkVimPlugin { }.
 # For an archive containing a ready-to-run executable, use entry.mkReleaseBinary { }.
 { pkgs, lockFile }:
 let
@@ -11,7 +12,7 @@ let
   ) locked;
 
   loadSource =
-    pname: pin:
+    name: pin:
     let
       fetch = pin.variants.${system} or pin.variants.default;
       src = pkgs.${fetch.fetcher} fetch.args;
@@ -19,7 +20,21 @@ let
     in
     {
       inherit src version;
-      mkReleaseBinary = pkgs.callPackage ./release-binary.nix { inherit pname src version; };
+
+      # mkVimPlugin : { pname ? String } -> Package
+      # Override pname when the plugin name differs from the source key.
+      mkVimPlugin =
+        {
+          pname ? name,
+        }:
+        pkgs.vimUtils.buildVimPlugin {
+          inherit pname src version;
+        };
+
+      mkReleaseBinary = pkgs.callPackage ./release-binary.nix {
+        pname = name;
+        inherit src version;
+      };
     };
 in
 lib.mapAttrs loadSource available

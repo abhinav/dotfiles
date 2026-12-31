@@ -1,13 +1,25 @@
-{ pkgs, ... }:
+{ lib, ... }:
 {
-  extraPlugins = [ pkgs.vimPlugins.other-nvim ];
-  extraConfigLua = ''
-    require('other-nvim').setup {
-      mappings = {'golang', 'python', 'rust'},
-      showMissingFiles = true,
-      style = { newFileIndicator = '(+)' },
-    }
-  '';
+  imports = [
+    (lib.nixvim.plugins.mkNeovimPlugin {
+      name = "other-nvim";
+      maintainers = [ ];
+    })
+  ];
+
+  plugins.other-nvim = {
+    enable = true;
+    settings = {
+      mappings = [
+        "golang"
+        "python"
+        "rust"
+      ];
+      showMissingFiles = true;
+      style.newFileIndicator = "(+)";
+    };
+  };
+
   keymaps = [
     {
       mode = "n";

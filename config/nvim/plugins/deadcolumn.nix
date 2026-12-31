@@ -1,21 +1,32 @@
-{ extpkgs, pkgs, ... }:
 {
-  extraPlugins = [
-    (pkgs.vimUtils.buildVimPlugin {
-      pname = "deadcolumn";
-      inherit (extpkgs.deadcolumn-nvim) src version;
+  extpkgs,
+  lib,
+  ...
+}:
+{
+  imports = [
+    (lib.nixvim.plugins.mkNeovimPlugin {
+      name = "deadcolumn";
+      maintainers = [ ];
+      package = lib.mkOption {
+        type = lib.types.package;
+        default = extpkgs.deadcolumn-nvim.mkVimPlugin { pname = "deadcolumn"; };
+        description = "Deadcolumn plugin package.";
+      };
     })
   ];
-  extraConfigLua = ''
-    require('deadcolumn').setup {
-      modes = function(mode)
-        -- This is the default modes setting plus 'n'.
-        return mode:find('^[nictRss\x13]') ~= nil
-      end,
-      extra = {
-        -- Highlight the column after textwidth as we approach it.
-        follow_tw = '+1',
-      },
-    }
-  '';
+
+  plugins.deadcolumn = {
+    enable = true;
+    settings = {
+      # This is the default modes setting plus 'n'.
+      modes.__raw = ''
+        function(mode)
+          return mode:find('^[nictRss\x13]') ~= nil
+        end
+      '';
+      # Highlight the column after textwidth as we approach it.
+      extra.follow_tw = "+1";
+    };
+  };
 }

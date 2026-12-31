@@ -1,7 +1,6 @@
 {
   extpkgs,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -9,10 +8,7 @@
   opts.background = "dark";
 
   extraPlugins = [
-    (pkgs.vimUtils.buildVimPlugin {
-      pname = "molokai-dark";
-      inherit (extpkgs.molokai-dark) src version;
-    })
+    (extpkgs.molokai-dark.mkVimPlugin { })
   ];
 
   # Codeview uses these backgrounds while preserving syntax foregrounds.
