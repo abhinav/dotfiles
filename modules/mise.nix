@@ -14,6 +14,6 @@
       };
     };
 
-    programs.zsh.shellAliases.mr = "mise run";
+    home.shellAliases.mr = "mise run";
   };
 }
