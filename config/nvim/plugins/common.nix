@@ -4,20 +4,28 @@
   pkgs,
   ...
 }:
-let
-  lazyPlugin = import ../lazy-plugin.nix lib;
-in
 {
-  imports = [
-    (lazyPlugin {
-      package = pkgs.vimPlugins.vim-python-pep8-indent;
-      ft = "python";
-    })
-  ];
+  imports =
+    map
+      (
+        name:
+        lib.nixvim.plugins.mkVimPlugin {
+          inherit name;
+          maintainers = [ ];
+        }
+      )
+      [
+        "rust-vim"
+        "vim-python-pep8-indent"
+      ];
 
   plugins = {
     direnv.enable = true;
     dropbar.enable = true;
+    vim-python-pep8-indent = {
+      enable = true;
+      lazyLoad.settings.ft = "python";
+    };
   };
 
   extraPlugins = [

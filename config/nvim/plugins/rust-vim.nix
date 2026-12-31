@@ -1,11 +1,8 @@
-{ lib, pkgs, ... }:
 {
-  imports = [
-    (import ../lazy-plugin.nix lib {
-      package = pkgs.vimPlugins.rust-vim;
-      ft = "rust";
-    })
-  ];
+  plugins.rust-vim = {
+    enable = true;
+    lazyLoad.settings.ft = "rust";
+  };
 
   globals.rustfmt_autosave = 1;
 }

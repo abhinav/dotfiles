@@ -1,18 +1,26 @@
-{ lib, pkgs, ... }:
-import ../lazy-plugin.nix lib {
-  package = pkgs.vimPlugins.go-nvim;
-  ft = [
-    "go"
-    "gomod"
+{ lib, ... }:
+{
+  imports = [
+    (lib.nixvim.plugins.mkNeovimPlugin {
+      name = "go-nvim";
+      moduleName = "go";
+      maintainers = [ ];
+    })
   ];
-  # Set up the Go commands when the command line opens, even before a Go buffer.
-  event = "CmdlineEnter";
-  after.__raw = ''
-    function()
-      require('go').setup {
-        trouble = true,
-        lsp_inlay_hints = { enable = false },
-      }
-    end
-  '';
+
+  plugins.go-nvim = {
+    enable = true;
+    lazyLoad.settings = {
+      ft = [
+        "go"
+        "gomod"
+      ];
+      # Set up the Go commands when the command line opens, even before a Go buffer.
+      event = "CmdlineEnter";
+    };
+    settings = {
+      trouble = true;
+      lsp_inlay_hints.enable = false;
+    };
+  };
 }

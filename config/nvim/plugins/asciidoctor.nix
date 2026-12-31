@@ -4,19 +4,32 @@
   pkgs,
   ...
 }:
+let
+  asciidoctor = pkgs.vimUtils.buildVimPlugin {
+    pname = "vim-asciidoctor";
+    inherit (extpkgs.vim-asciidoctor) src version;
+  };
+in
 {
   imports = [
-    (import ../lazy-plugin.nix lib {
-      package = pkgs.vimUtils.buildVimPlugin {
-        pname = "vim-asciidoctor";
-        inherit (extpkgs.vim-asciidoctor) src version;
+    (lib.nixvim.plugins.mkVimPlugin {
+      name = "vim-asciidoctor";
+      maintainers = [ ];
+      package = lib.mkOption {
+        type = lib.types.package;
+        default = asciidoctor;
+        description = "Vim Asciidoctor plugin package.";
       };
-      ft = [
-        "asciidoc"
-        "asciidoctor"
-      ];
     })
   ];
+
+  plugins.vim-asciidoctor = {
+    enable = true;
+    lazyLoad.settings.ft = [
+      "asciidoc"
+      "asciidoctor"
+    ];
+  };
 
   # Register the optional plugin's filetypes before its first FileType event.
   extraConfigLuaPre = ''
