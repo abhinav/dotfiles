@@ -33,7 +33,7 @@
 
           # Git friends
           difftastic
-          git-absorb # automatix fixup
+          git-absorb # automatic fixup
           git-sizer
 
           # Development

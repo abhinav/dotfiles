@@ -1,20 +1,3 @@
-# Usage:
-#
-# 1. Install Determinate Nix
-#    (https://docs.determinate.systems/#install-determinate-nix).
-#    On Linux you can also use standard Nix (https://nixos.org/download).
-#    For standard Nix, add `experimental-features = nix-command flakes`
-#    to nix.conf.
-# 2. Activate from the repository root:
-#    (macOS) system setup:
-#      nix run .#darwin-rebuild -- switch --sudo --flake .#macos
-#    (Linux with systemd and multi-user Nix) system setup:
-#      nix run .#system-manager -- switch --sudo --flake .#linux
-# 3. Open a fresh shell after the system switch, then activate Home Manager:
-#      home-manager switch --flake .#macos
-#      home-manager switch --flake .#aarch64-linux   # ARM64 Linux
-#      home-manager switch --flake .#x86_64-linux   # x86_64 Linux
-
 {
   description = "Home configuration";
 

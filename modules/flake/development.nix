@@ -13,7 +13,6 @@
     devShells.default = pkgs.mkShell {
       packages = [
         config.packages.extpkg
-        pkgs.nurl
       ];
     };
   };

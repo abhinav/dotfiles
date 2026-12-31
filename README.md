@@ -1,7 +1,7 @@
 # dotfiles
 
 My system configurations for macOS and Linux.
-Managed with Nix nd friends.
+Managed with Nix and friends.
 
 ## Initial setup
 
