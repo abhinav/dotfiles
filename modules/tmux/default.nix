@@ -1,11 +1,11 @@
+{ moduleWithSystem, ... }:
 {
-  home =
+  homeManager = moduleWithSystem (
+    { extpkgs, self', ... }:
     {
       config,
-      extpkgs,
       lib,
       pkgs,
-      toolPackages,
       ...
     }:
     let
@@ -49,8 +49,8 @@
       };
 
       home.packages = [
-        toolPackages.tmux-smart-attach
-        toolPackages.topen
+        self'.packages.tmux-smart-attach
+        self'.packages.topen
       ];
 
       # Home Manager appends programs.tmux.extraConfig after plugins.
@@ -69,7 +69,7 @@
         # See: https://github.com/christoomey/vim-tmux-navigator
         #
         # Because we take over Ctrl-L, Ctrl-B Ctrl-L is used to send Ctrl-L.
-        is_vim='${lib.getExe toolPackages.is_vim} "#{pane_tty}" "#{pane_pid}"'
+        is_vim='${lib.getExe self'.packages.is_vim} "#{pane_tty}" "#{pane_pid}"'
         bind -n C-h if-shell "$is_vim" "send-keys C-h" "select-pane -L"
         bind -n C-j if-shell "$is_vim" "send-keys C-j" "select-pane -D"
         bind -n C-k if-shell "$is_vim" "send-keys C-k" "select-pane -U"
@@ -78,5 +78,6 @@
 
         ${builtins.readFile ./tmux.conf}
       '';
-    };
+    }
+  );
 }

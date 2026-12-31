@@ -1,5 +1,5 @@
 {
-  system = { config, lib, ... }: {
+  macos.system = { config, lib, ... }: {
     system.keyboard = {
       enableKeyMapping = true;
       remapCapsLockToEscape = true;

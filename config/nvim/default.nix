@@ -1,6 +1,5 @@
 { lib, config, ... }:
 let
-  inherit (import ../../lib lib) readModules;
   runtimeFiles = lib.concatMap lib.filesystem.listFilesRecursive [
     ./after
     ./ftdetect
@@ -11,17 +10,6 @@ let
 in
 {
   nixpkgs.source = config.flake.inputs.nixpkgs;
-  imports = [
-    ./options.nix
-    ./spell.nix
-    ./colorscheme.nix
-    ./neovide.nix
-    ./operator/grep.nix
-  ]
-  ++ readModules ./keymaps [ ]
-  # Put install-only plugins in common.nix. Configured plugins have their own
-  # .nix file or a directory with default.nix for accompanying Lua files.
-  ++ readModules ./plugins [ ];
 
   globals.netrw_liststyle = 3; # Use the tree listing.
 

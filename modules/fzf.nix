@@ -1,9 +1,10 @@
+{ moduleWithSystem, ... }:
 {
-  home =
+  homeManager = moduleWithSystem (
+    { self', ... }:
     {
       lib,
       pkgs,
-      toolPackages,
       ...
     }:
     let
@@ -32,9 +33,10 @@
         };
 
         changeDirWidget = {
-          command = lib.getExe toolPackages.fzf-extra-dir-list;
+          command = lib.getExe self'.packages.fzf-extra-dir-list;
           options = [ "--preview '${lib.getExe pkgs.eza} -1 --color=always {}'" ];
         };
       };
-    };
+    }
+  );
 }

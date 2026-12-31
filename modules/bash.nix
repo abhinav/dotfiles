@@ -1,5 +1,5 @@
 {
-  home = { lib, ... }: {
+  homeManager = { lib, ... }: {
     programs.bash = {
       enable = true;
 

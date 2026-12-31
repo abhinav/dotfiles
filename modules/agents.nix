@@ -1,7 +1,9 @@
 {
-  home =
+  homeManager =
     { config, lib, ... }:
     {
+      imports = [ ../agents ];
+
       options.agents.skills = lib.mkOption {
         type = lib.types.attrsOf lib.types.path;
         default = { };

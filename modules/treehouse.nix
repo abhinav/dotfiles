@@ -1,6 +1,8 @@
+{ moduleWithSystem, ... }:
 {
-  home =
-    { pkgs, extpkgs, ... }:
+  homeManager = moduleWithSystem (
+    { extpkgs, ... }:
+    { pkgs, ... }:
     let
       treehouse = extpkgs.treehouse.mkReleaseBinary {
         nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -13,5 +15,6 @@
     in
     {
       home.packages = [ treehouse ];
-    };
+    }
+  );
 }

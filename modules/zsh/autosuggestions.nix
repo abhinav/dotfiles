@@ -1,5 +1,5 @@
 {
-  programs.zsh = {
+  homeManager.programs.zsh = {
     autosuggestion.enable = true;
 
     localVariables = {

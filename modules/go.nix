@@ -1,5 +1,5 @@
 {
-  home = { pkgs, ... }: {
+  homeManager = { pkgs, ... }: {
     home.packages = [
       pkgs.go
       pkgs.gofumpt

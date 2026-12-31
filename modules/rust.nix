@@ -1,5 +1,5 @@
 {
-  home =
+  homeManager =
     { lib, pkgs, ... }:
     {
       home.packages = [ pkgs.rustc ];

@@ -1,7 +1,7 @@
 {
-  system.homebrew.casks = [ "rex-app" ];
+  macos.system.homebrew.casks = [ "rex-app" ];
 
-  home =
+  macos.homeManager =
     {
       config,
       lib,
@@ -25,7 +25,7 @@
       ];
 
       xdg.configFile.rex = {
-        source = ../../../config/rex;
+        source = ../config/rex;
         recursive = true;
       };
 

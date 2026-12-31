@@ -1,5 +1,5 @@
 {
-  home =
+  homeManager =
     { lib, pkgs, ... }:
     let
       # Use the current terminal width unless the caller supplies a width.

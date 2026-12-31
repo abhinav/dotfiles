@@ -22,6 +22,12 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
 
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    import-tree.url = "github:denful/import-tree";
+
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -45,23 +51,12 @@
 
   outputs =
     inputs:
-    let
-      lib = import ./lib inputs.nixpkgs.lib;
-    in
-    lib.loadFlake {
-      inherit inputs;
-      identity = import ./profiles/identity.nix;
-      platforms = {
-        aarch64-darwin = "macos";
-        aarch64-linux = "linux";
-        x86_64-linux = "linux";
-      };
-      profiles = [
-        ./profiles/development.nix
-        ./profiles/system/macos.nix
-        ./profiles/system/ubuntu.nix
-        ./profiles/system/nix-builder.nix
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [
+        inputs.home-manager.flakeModules.home-manager
+        inputs.nix-darwin.flakeModules.nix-darwin
+        (inputs.import-tree ./modules)
+        (inputs.import-tree ./tools)
       ];
-      formatter = pkgs: pkgs.nixfmt-tree;
     };
 }

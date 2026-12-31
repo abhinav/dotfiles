@@ -1,11 +1,11 @@
+{ moduleWithSystem, ... }:
 {
-  home =
+  homeManager = moduleWithSystem (
+    { extpkgs, self', ... }:
     {
       config,
       lib,
       pkgs,
-      extpkgs,
-      toolPackages,
       ...
     }:
     let
@@ -32,7 +32,7 @@
         key = "f"; # <prefix> + f to trigger fastcopy
 
         action = [
-          (lib.getExe toolPackages.clip)
+          (lib.getExe self'.packages.clip)
           "set"
         ]; # copy to clipboard
         shiftAction = [
@@ -77,5 +77,6 @@
         )}
         # ============================================= #
       '';
-    };
+    }
+  );
 }

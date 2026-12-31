@@ -1,7 +1,7 @@
 {
-  system.homebrew.casks = [ "obsidian" ];
+  macos.system.homebrew.casks = [ "obsidian" ];
 
-  home =
+  macos.homeManager =
     { lib, ... }:
     {
       home.shellAliases.ob = lib.escapeShellArg "/Applications/Obsidian.app/Contents/MacOS/Obsidian";

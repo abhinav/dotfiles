@@ -1,5 +1,5 @@
 {
-  home = {
+  homeManager = {
     programs.eza = {
       enable = true;
       icons = "auto";

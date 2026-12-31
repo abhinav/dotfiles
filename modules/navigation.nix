@@ -1,5 +1,5 @@
 {
-  home =
+  homeManager =
     let
       navigation = ''
         # Move up to the nearest parent with a repository or project marker.

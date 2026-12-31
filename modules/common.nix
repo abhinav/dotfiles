@@ -1,19 +1,12 @@
+{ moduleWithSystem, ... }:
 {
-  system = { home-manager, pkgs, ... }: {
-    environment.systemPackages =
-      with pkgs;
-      [
-        dotslash
-      ]
-      ++ [ home-manager ];
+  system = { pkgs, ... }: {
+    environment.systemPackages = [ pkgs.dotslash ];
   };
 
-  home =
-    {
-      pkgs,
-      extpkgs,
-      ...
-    }:
+  homeManager = moduleWithSystem (
+    { extpkgs, ... }:
+    { pkgs, ... }:
     let
       betamax = extpkgs.betamax.mkReleaseBinary { };
     in
@@ -56,5 +49,19 @@
         ++ [
           betamax
         ];
-    };
+    }
+  );
+
+  macos.system = { pkgs, ... }: {
+    homebrew.casks = [
+      "1password"
+      "deskpad" # virtual desktop
+      "google-chrome"
+      "google-drive"
+    ];
+
+    environment.systemPackages = with pkgs; [
+      caffeine
+    ];
+  };
 }

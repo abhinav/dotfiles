@@ -1,15 +1,7 @@
 {
-  home =
+  homeManager =
     { config, ... }:
     {
-      imports = [
-        ./autosuggestions.nix
-        ./completion.nix
-        ./fzf-tab-completion.nix
-        ./keybindings.nix
-        ./powerlevel10k.nix
-      ];
-
       programs.zsh = {
         enable = true;
         dotDir = config.home.homeDirectory;

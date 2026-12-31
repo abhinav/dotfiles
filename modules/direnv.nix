@@ -1,5 +1,5 @@
 {
-  home =
+  homeManager =
     { config, lib, ... }:
     {
       programs.direnv = {

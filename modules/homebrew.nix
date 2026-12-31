@@ -1,5 +1,15 @@
 {
-  home =
+  # Install declared packages on switch. Leave updates to Homebrew and the apps.
+  macos.system.homebrew = {
+    enable = true;
+    onActivation = {
+      autoUpdate = false;
+      upgrade = false;
+      cleanup = "none";
+    };
+  };
+
+  homeManager =
     { lib, pkgs, ... }:
     let
       host = pkgs.stdenv.hostPlatform;
@@ -30,7 +40,7 @@
       };
 
       # Include Homebrew's completions before Home Manager runs compinit.
-      programs.zsh.initContent = lib.mkOrder 560 ''
+      programs.zsh.initContent = lib.mkOrder 555 ''
         fpath=("${prefix}/share/zsh/site-functions" "''${fpath[@]}")
       '';
     };

@@ -1,7 +1,7 @@
 {
-  system.homebrew.casks = [ "hammerspoon" ];
+  macos.system.homebrew.casks = [ "hammerspoon" ];
 
-  home =
+  macos.homeManager =
     { config, ... }:
     {
       targets.darwin.defaults = {
@@ -12,7 +12,7 @@
       };
 
       xdg.configFile.hammerspoon = {
-        source = ../../config/hammerspoon;
+        source = ../config/hammerspoon;
 
         # Hammerspoon creates Spoons/ alongside init.lua
         # so symlink individually instead of the whole directory.

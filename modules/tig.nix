@@ -1,15 +1,16 @@
+{ moduleWithSystem, ... }:
 {
-  home =
+  homeManager = moduleWithSystem (
+    { self', ... }:
     {
       config,
       lib,
       pkgs,
-      toolPackages,
       ...
     }:
     let
       bashExe = lib.getExe config.programs.bash.package;
-      clipExe = lib.getExe toolPackages.clip;
+      clipExe = lib.getExe self'.packages.clip;
       tmuxExe = lib.getExe config.programs.tmux.package;
     in
     {
@@ -59,5 +60,6 @@
         set main-options = -n 1000
         set show-changes = no
       '';
-    };
+    }
+  );
 }

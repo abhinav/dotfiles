@@ -1,13 +1,24 @@
+{ moduleWithSystem, ... }:
 {
-  system = { pkgs, ... }: {
+  macos.system = { pkgs, ... }: {
     environment.systemPackages = [ pkgs.ghostty-bin ];
   };
 
-  home =
+  nixos.system = { pkgs, ... }: {
+    environment.systemPackages = [ pkgs.ghostty.terminfo ];
+  };
+
+  # System Manager has no terminfo module to populate the system database.
+  ubuntu.system = { pkgs, ... }: {
+    environment.etc."terminfo/x/xterm-ghostty".source =
+      "${pkgs.ghostty.terminfo}/share/terminfo/x/xterm-ghostty";
+  };
+
+  macos.homeManager = moduleWithSystem (
+    { self', ... }:
     {
       config,
       lib,
-      toolPackages,
       ...
     }:
     {
@@ -35,7 +46,7 @@
           # Finder launches Ghostty without the Home Manager profile on PATH.
           command =
             "shell:env PATH=\"${lib.makeBinPath [ config.programs.tmux.package ]}:$PATH\" "
-            + lib.getExe toolPackages.tmux-smart-attach;
+            + lib.getExe self'.packages.tmux-smart-attach;
 
           shell-integration-features = "cursor,sudo,title,ssh-env,ssh-terminfo,path";
           palette-generate = true;
@@ -124,5 +135,6 @@
       programs.tmux.extraConfig = ''
         set -ag update-environment "GHOSTTY_RESOURCES_DIR GHOSTTY_SHELL_FEATURES GHOSTTY_BIN_DIR TERMINFO"
       '';
-    };
+    }
+  );
 }

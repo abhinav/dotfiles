@@ -1,3 +1,4 @@
+top@{ config, ... }:
 let
   machine = "nix-builder";
   builder = "orbstack-nix-builder";
@@ -7,16 +8,15 @@ let
   store = "ssh-ng://${builder}?remote-program=/run/current-system/sw/bin/nix-daemon";
 in
 {
-  system =
+  macos.system =
     {
       config,
-      identity,
       lib,
       pkgs,
       ...
     }:
     let
-      loginUser = identity.username;
+      loginUser = top.config.identity.username;
       orbSshDirectory = "${config.users.users.${loginUser}.home}/.orbstack/ssh";
       registerBuilder = pkgs.writeShellApplication {
         name = "register-orbstack-builder";
@@ -31,7 +31,7 @@ in
       };
     in
     {
-      imports = [ ./module.nix ];
+      imports = [ top.config.flake.darwinModules.orbstack ];
 
       options.orbstack.nix-builder.enable = lib.mkEnableOption "the OrbStack Linux Nix builder";
 

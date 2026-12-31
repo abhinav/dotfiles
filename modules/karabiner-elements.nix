@@ -1,7 +1,7 @@
 {
-  system.homebrew.casks = [ "karabiner-elements" ];
+  macos.system.homebrew.casks = [ "karabiner-elements" ];
 
-  home =
+  macos.homeManager =
     {
       config,
       lib,

@@ -3,7 +3,7 @@
     environment.systemPackages = [ pkgs.ripgrep ];
   };
 
-  home.programs.ripgrep = {
+  homeManager.programs.ripgrep = {
     enable = true;
     package = null; # provided by system
     arguments = [ "--smart-case" ];
