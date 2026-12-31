@@ -24,25 +24,16 @@
         meta.mainProgram = "is_vim";
       };
 
-      packages =
-        pkgs.lib.genAttrs [ "tmux-smart-attach" "topen" ] (
-          name:
-          pkgs.rustPlatform.buildRustPackage {
-            pname = name;
-            inherit (manifest.package) version;
-            src = ./.;
-            cargoLock.lockFile = ./Cargo.lock;
-            cargoBuildFlags = [ "--bin=${name}" ];
-            doCheck = false;
-            meta.mainProgram = name;
-          }
-        )
-        // {
-          inherit is_vim;
-        };
+      tmux-tools = pkgs.rustPlatform.buildRustPackage {
+        pname = manifest.package.name;
+        inherit (manifest.package) version;
+        src = ./.;
+        cargoLock.lockFile = ./Cargo.lock;
+        doCheck = false;
+      };
     in
     {
-      inherit packages;
+      packages = { inherit is_vim tmux-tools; };
 
       devShells.tmux-tools = pkgs.mkShell {
         packages = [
@@ -54,7 +45,7 @@
         ];
       };
 
-      checks.tmux-tools = packages.tmux-smart-attach.overrideAttrs (_: {
+      checks.tmux-tools = tmux-tools.overrideAttrs (_: {
         doCheck = true;
 
         postInstall = ''
@@ -79,7 +70,7 @@
             tmux has-session -t '=cold-attach'
             tmux kill-server
 
-            ${pkgs.lib.getExe packages.topen} -s cold-open -n opened "$fixture"
+            "$out/bin/topen" -s cold-open -n opened "$fixture"
             tmux list-windows -t '=cold-open' -F '#W' | grep -Fx opened
           )
         '';

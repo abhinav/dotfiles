@@ -46,7 +46,7 @@
           # Finder launches Ghostty without the Home Manager profile on PATH.
           command =
             "shell:env PATH=\"${lib.makeBinPath [ config.programs.tmux.package ]}:$PATH\" "
-            + lib.getExe self'.packages.tmux-smart-attach;
+            + lib.getExe' self'.packages.tmux-tools "tmux-smart-attach";
 
           shell-integration-features = "cursor,sudo,title,ssh-env,ssh-terminfo,path";
           palette-generate = true;

@@ -48,10 +48,7 @@
         ];
       };
 
-      home.packages = [
-        self'.packages.tmux-smart-attach
-        self'.packages.topen
-      ];
+      home.packages = [ self'.packages.tmux-tools ];
 
       # Home Manager appends programs.tmux.extraConfig after plugins.
       # Load the theme first so Continuum can add its save hook to status-right.
