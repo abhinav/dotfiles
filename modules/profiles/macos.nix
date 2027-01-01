@@ -28,29 +28,35 @@ in
       "3bd68ef979a42070a44f8d82c205cfd8e8cca425d91253ec2c10a88179bb34aa"
     ];
 
-    # Read the changelog before changing.
-    # $ darwin-rebuild changelog --flake .#macos
-    system.stateVersion = 7;
+    system = {
+      # Read the changelog before changing.
+      # $ darwin-rebuild changelog --flake .#macos
+      stateVersion = 7;
 
-    # Use the repository revision as the configuration revision.
-    system.configurationRevision = self.rev or self.dirtyRev or null;
+      # Use the repository revision as the configuration revision.
+      configurationRevision = self.rev or self.dirtyRev or null;
+
+      primaryUser = identity.username;
+    };
+
     nixpkgs.hostPlatform = system;
 
-    system.primaryUser = identity.username;
     users.users.${identity.username}.home = "/Users/${identity.username}";
 
     orbstack.nix-builder.enable = true;
   };
 
-  flake.darwinConfigurations.macos = inputs.nix-darwin.lib.darwinSystem {
-    specialArgs = { inherit self; };
-    modules = [
-      inputs.determinate.darwinModules.default
-      profile.system
-    ];
+  flake = {
+    darwinConfigurations.macos = inputs.nix-darwin.lib.darwinSystem {
+      specialArgs = { inherit self; };
+      modules = [
+        inputs.determinate.darwinModules.default
+        profile.system
+      ];
+    };
+
+    homeConfigurations.macos = mkHome system profile;
+
+    packages.${system}.darwin-rebuild = inputs.nix-darwin.packages.${system}.darwin-rebuild;
   };
-
-  flake.homeConfigurations.macos = mkHome system profile;
-
-  flake.packages.${system}.darwin-rebuild = inputs.nix-darwin.packages.${system}.darwin-rebuild;
 }

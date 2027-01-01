@@ -12,28 +12,28 @@
           # Navigate
           [
             "h"
-            ("<Cmd>wincmd h<CR>")
+            "<Cmd>wincmd h<CR>"
             {
               exit = true;
             }
           ]
           [
             "j"
-            ("<Cmd>wincmd j<CR>")
+            "<Cmd>wincmd j<CR>"
             {
               exit = true;
             }
           ]
           [
             "k"
-            ("<Cmd>wincmd k<CR>")
+            "<Cmd>wincmd k<CR>"
             {
               exit = true;
             }
           ]
           [
             "l"
-            ("<Cmd>wincmd l<CR>")
+            "<Cmd>wincmd l<CR>"
             {
               exit = true;
             }
@@ -57,7 +57,7 @@
           ]
           [
             "="
-            ("<Cmd>wincmd =<CR>")
+            "<Cmd>wincmd =<CR>"
             {
               desc = "Equalize splits";
               exit = true;
@@ -66,20 +66,20 @@
           # Split
           [
             "s"
-            ("<Cmd>split<CR>")
+            "<Cmd>split<CR>"
           ]
           [
             "v"
-            ("<Cmd>vsplit<CR>")
+            "<Cmd>vsplit<CR>"
           ]
           # Others
           [
             "c"
-            ("<Cmd>close<CR>")
+            "<Cmd>close<CR>"
           ]
           [
             "o"
-            ("<Cmd>wincmd o<CR>")
+            "<Cmd>wincmd o<CR>"
             {
               exit = true;
             }
