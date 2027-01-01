@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
-	"strings"
 )
 
 // Client runs Lumiere in the caller's terminal.
@@ -17,9 +16,6 @@ type Client struct {
 
 	// Dir is the absolute path to the checkout.
 	Dir string
-
-	// Codex is the executable that hosts the review conversation.
-	Codex string
 
 	// Stdin supplies interactive input.
 	Stdin io.Reader
@@ -57,7 +53,6 @@ func (c *Client) Review(ctx context.Context, req Request) error {
 	cmd := exec.CommandContext(ctx, c.Path, args...)
 	cmd.Dir = c.Dir
 	// packages/patches/lumiere/002-review-submit.patch reads these variables.
-	// RETAKE_CODEX selects the Codex executable for the review.
 	// RETAKE_DISCUSSION supplies developer instructions once,
 	// when Lumiere starts an ephemeral session or fork.
 	// RETAKE_SUBMIT enables submission on quit
@@ -65,8 +60,7 @@ func (c *Client) Review(ctx context.Context, req Request) error {
 	// RETAKE_PLAN names the file where Lumiere writes Markdown for Retake to read.
 	// Lumiere leaves the file empty when there are no edits.
 	cmd.Env = append(cmd.Environ(),
-		"RETAKE_CODEX="+c.Codex,
-		"RETAKE_DISCUSSION="+c.discussionInstructions(),
+		"RETAKE_DISCUSSION="+discussionPrompt,
 		"RETAKE_SUBMIT="+submissionPrompt,
 		"RETAKE_PLAN="+req.PlanPath,
 	)
@@ -81,18 +75,7 @@ func (c *Client) Review(ctx context.Context, req Request) error {
 }
 
 //go:embed discussion.md
-var discussionTemplate string
+var discussionPrompt string
 
 //go:embed submission.md
 var submissionPrompt string
-
-func (c *Client) discussionInstructions() string {
-	return strings.NewReplacer(
-		"{{viewer}}", shellQuote(c.Path),
-		"{{repo}}", shellQuote(c.Dir),
-	).Replace(discussionTemplate)
-}
-
-func shellQuote(value string) string {
-	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
-}

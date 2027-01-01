@@ -102,7 +102,7 @@ Press S in a thread or q in the diff to submit.`)
 
 	service := review.Service{
 		Viewer: &lumiere.Client{
-			Path: viewer, Dir: dir, Codex: agent,
+			Path: viewer, Dir: dir,
 			Stdin: os.Stdin, Stderr: stderr,
 		},
 		Queue:  codexClient,

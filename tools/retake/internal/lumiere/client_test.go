@@ -40,7 +40,7 @@ func TestClient_Review(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var stderr bytes.Buffer
-			c := lumiere.Client{Path: path, Dir: dir, Codex: "/bin/codex", Stderr: &stderr}
+			c := lumiere.Client{Path: path, Dir: dir, Stderr: &stderr}
 			req := lumiere.Request{From: tt.from, Reference: tt.ref, PlanPath: filepath.Join(t.TempDir(), "plan")}
 			if err := c.Review(t.Context(), req); err != nil {
 				t.Fatalf("%v: %s", err, &stderr)
@@ -58,9 +58,8 @@ func TestClient_Review(t *testing.T) {
 }
 
 func runLumiere() int {
-	if os.Getenv("RETAKE_CODEX") != "/bin/codex" || os.Getenv("RETAKE_SUBMIT") == "" ||
-		!strings.Contains(os.Getenv("RETAKE_DISCUSSION"), `reviewer'\''s checkout`) {
-		fmt.Fprintln(os.Stderr, "missing review instructions or unquoted checkout")
+	if os.Getenv("RETAKE_DISCUSSION") == "" || os.Getenv("RETAKE_SUBMIT") == "" {
+		fmt.Fprintln(os.Stderr, "missing review instructions")
 		return 1
 	}
 	args := strings.Join(os.Args[1:], " ")

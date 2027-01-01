@@ -6,8 +6,9 @@ in those conversations.
 
 Start an ephemeral Codex session for each Retake review.
 Fork the requested thread when the reviewer supplies one.
-Give it the discussion instructions once and send each new batch
-with its thread IDs and code context.
+Give it the review policy once at startup.
+Include Lumiere’s reply command with each batch so answers appear
+in the diff and leave edits to the original agent.
 
 On `S` in a thread or `q` in the diff, finish any reply in progress
 and ask Codex to summarize the sent feedback.
@@ -180,18 +181,26 @@ An empty review returns an empty handoff without a model call.
      pub fn mark_parked_sent(&mut self) -> usize {
 --- a/src/review/agent/mod.rs
 +++ b/src/review/agent/mod.rs
-@@ -940,6 +940,10 @@
+@@ -952,12 +952,17 @@
+             } else {
+                 String::new()
+             };
++            let edit_instruction = if std::env::var_os("RETAKE_DISCUSSION").is_some() {
++                "Do not edit code. The original agent will implement the agreed changes."
++            } else {
++                "Edit code only after I approve in that thread."
++            };
+             format!(
+                 "Lumiere review comments. Answer each thread below with:\n\
+                  {lumiere} thread reply <thread-id> --repo {quoted_path}{author_arg} --body '<reply>'\n\
+                  Reply ONLY via that command (whether you agree and what you would change). \
+                  Do not answer or summarize in chat; at most write \"Replied.\" \
+-                 Edit code only after I approve in that thread.\
++                 {edit_instruction}\
                   {earlier_comments}\n\n\
                   {comments}{trailer}"
              )
-+        }
-+        // Retake supplies the reply commands once when it starts the session.
-+        PromptMode::ShellCli if std::env::var_os("RETAKE_DISCUSSION").is_some() => {
-+            comments.to_owned()
-         }
-         PromptMode::ShellCli => {
-             let lumiere = lumiere_command();
-@@ -1417,6 +1421,29 @@
+@@ -1417,6 +1422,29 @@
          }
      }
 
@@ -221,6 +230,34 @@ An empty review returns an empty handoff without a model call.
      /// Re-inspects the target live before pasting so we never type into a shell or blocked prompt.
      pub fn send_comments(
          &mut self,
+--- a/src/review/agent/tests.rs
++++ b/src/review/agent/tests.rs
+@@ -164,6 +164,25 @@
+     );
+     assert!(!link.is_attached());
+     assert_eq!(link.label(), "no agent");
++}
++
++#[test]
++fn test_codex_inline_reply_instructions() {
++    let message = message_for_agent(
++        Path::new("/work"),
++        "## Thread 1a2b · a.rs line 2 (RIGHT)\n\nyou: why?",
++        Some("codex"),
++        false,
++        PromptMode::ShellCli,
++    );
++    assert!(message.contains("thread reply <thread-id> --repo '/work' --author codex --body"));
++    assert!(message.contains("Reply ONLY via that command"));
++    if std::env::var_os("RETAKE_DISCUSSION").is_some() {
++        assert!(message.contains("Do not edit code."));
++        assert!(!message.contains("Edit code only after"));
++    } else {
++        assert!(message.contains("Edit code only after I approve in that thread."));
++    }
+ }
+
+ #[test]
 --- a/src/review/agent/codex_app_server.rs
 +++ b/src/review/agent/codex_app_server.rs
 @@ -77,6 +77,8 @@
@@ -281,18 +318,7 @@ An empty review returns an empty handoff without a model call.
          match response {
              Ok(_) => Ok(()),
              Err(err) => {
-@@ -481,7 +492,9 @@
-
- impl CodexHarness {
-     pub(super) fn detect(permissions: HeadlessPermissions) -> Option<Self> {
--        let binary = find_binary_on_path(HARNESS)?;
-+        let binary = std::env::var_os("RETAKE_CODEX")
-+            .map(PathBuf::from)
-+            .or_else(|| find_binary_on_path(HARNESS))?;
-         let ledger = ForkLedger::default_ledger()?;
-         Some(Self {
-             binary,
-@@ -790,7 +803,21 @@
+@@ -790,7 +801,21 @@
                  ("thread/resume", Some(record.fork_id.as_str()))
              }
          };
@@ -315,7 +341,7 @@ An empty review returns an empty handoff without a model call.
          let response = match conn.rpc.call(method, &params, SESSION_OP_TIMEOUT) {
              Ok(resp) => resp,
              Err(err) => {
-@@ -1217,6 +1244,17 @@
+@@ -1217,6 +1242,17 @@
          return;
      }
      match method {
@@ -333,7 +359,7 @@ An empty review returns an empty handoff without a model call.
          "turn/started" => {
              let turn_id = params.and_then(extract_turn_id);
              let mut guard = ctx.shared.lock().unwrap_or_else(PoisonError::into_inner);
-@@ -1449,6 +1487,15 @@
+@@ -1449,6 +1485,15 @@
      }
  }
 
@@ -349,7 +375,7 @@ An empty review returns an empty handoff without a model call.
  fn finalize_turn_completion(
      ctx: &ReaderContext,
      completed_turn_id: Option<&str>,
-@@ -1480,7 +1527,13 @@
+@@ -1480,7 +1525,13 @@
                      .unwrap_or_else(|| "codex turn failed".to_string());
                  TurnFinishOutcome::Failed(detail)
              }
