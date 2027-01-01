@@ -45,6 +45,29 @@ platforms.x86_64-linux.vars.slug = "linux"
 	assert.Equal(t, originalManifest, read(t, manifest))
 }
 
+func TestService_Set_patchOrder(t *testing.T) {
+	const source = `[tool]
+url = "https://example.org/tool"
+`
+	w, manifest, locked := newWorkspace(t, source+`patches = ["z.patch", "a.patch"]`)
+	service := pin.Service{Store: w, Fetcher: &testFetcher{}}
+	require.NoError(t, service.Set(t.Context(), "tool", "1"))
+	assert.JSONEq(t, `{
+		"tool": {
+			"patches": ["z.patch", "a.patch"],
+			"variants": {"default": {
+				"fetcher": "fetchurl",
+				"args": {"url": "https://example.org/tool", "hash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+			}},
+			"version": "1"
+		}
+	}`, read(t, locked))
+
+	require.NoError(t, os.WriteFile(manifest, []byte(source), 0o644))
+	require.NoError(t, service.Set(t.Context(), "tool", "1"))
+	assert.NotContains(t, read(t, locked), "patches")
+}
+
 func TestService_Add_recordsInferredFetcher(t *testing.T) {
 	const original = "# keep this comment\n"
 	w, manifest, locked := newWorkspace(t, original)

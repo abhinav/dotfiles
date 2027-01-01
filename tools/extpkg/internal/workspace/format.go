@@ -16,6 +16,7 @@ type recipeFile struct {
 	URL        string                  `toml:"url"`
 	Ref        string                  `toml:"ref,omitempty"`
 	Submodules *bool                   `toml:"submodules,omitempty"`
+	Patches    []string                `toml:"patches,omitempty"`
 	Platforms  map[string]platformFile `toml:"platforms,omitempty"`
 }
 
@@ -41,6 +42,7 @@ func (r *recipeFile) recipe() (recipe.Recipe, error) {
 		Fetcher:    r.Fetcher,
 		Ref:        r.Ref,
 		Submodules: r.Submodules,
+		Patches:    r.Patches,
 		Platforms:  platforms,
 	})
 }
@@ -56,12 +58,14 @@ func encodeRecipe(spec recipe.Recipe) recipeFile {
 		Fetcher:    cfg.Fetcher,
 		Ref:        cfg.Ref,
 		Submodules: cfg.Submodules,
+		Patches:    cfg.Patches,
 		Platforms:  platforms,
 	}
 }
 
 // Keep fields in lockfile order so updating a pin leaves other entries alone.
 type pinFile struct {
+	Patches  []string             `json:"patches,omitempty"`
 	Variants map[string]fetchFile `json:"variants"`
 	Version  string               `json:"version"`
 }
@@ -97,5 +101,5 @@ func encodePin(locked pin.Pin) pinFile {
 	for system, call := range locked.Variants {
 		variants[system] = fetchFile{Fetcher: call.Fetcher, Args: call.Args}
 	}
-	return pinFile{Version: locked.Version, Variants: variants}
+	return pinFile{Patches: locked.Patches, Variants: variants, Version: locked.Version}
 }

@@ -30,6 +30,9 @@ type Config struct {
 	// Submodules overrides the fetcher's default when present.
 	Submodules *bool
 
+	// Patches are paths relative to the manifest, in application order.
+	Patches []string
+
 	// Platforms maps Nix systems to variables. An empty map means one shared source.
 	Platforms map[string]Variables
 }
@@ -103,6 +106,7 @@ func (c *Config) clone() Config {
 		submodules := *c.Submodules
 		cfg.Submodules = &submodules
 	}
+	cfg.Patches = slices.Clone(c.Patches)
 	cfg.Platforms = maps.Clone(c.Platforms)
 	for system, vars := range c.Platforms {
 		cfg.Platforms[system] = maps.Clone(vars)

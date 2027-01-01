@@ -48,7 +48,7 @@ func (s *Service) resolve(ctx context.Context, spec recipe.Recipe, version strin
 		}
 		results[variant.System] = result
 	}
-	return Pin{Version: version, Variants: results}, fetcher, nil
+	return Pin{Version: version, Variants: results, Patches: cfg.Patches}, fetcher, nil
 }
 
 // Store protects a single source against competing updates during resolution.
@@ -69,11 +69,16 @@ type Store interface {
 	List() (iter.Seq[Entry], error)
 }
 
-// Pin records the fixed-output fetches for one version, keyed by Nix system
-// or recipe.DefaultVariant for a source shared by all systems.
+// Pin records the fixed-output fetches and patches for one version.
 type Pin struct {
-	Version  string
+	Version string
+
+	// Variants maps Nix systems to fetch results.
+	// The "default" entry supplies a source shared by all systems.
 	Variants map[string]fetch.Result
+
+	// Patches apply in order to every variant after fetching.
+	Patches []string
 }
 
 // Fetcher hashes one expanded request and supplies the corresponding Nix call.

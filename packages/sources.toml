@@ -1,5 +1,6 @@
 # The lockfile records the exact version and Nix fetch for each source.
 # Templates can use {version} and the named variables for the current platform.
+# Patch paths are relative to this directory and apply in the order listed.
 # Run extpkg set after editing a recipe to apply it to the lockfile.
 
 [betamax]

@@ -15,7 +15,15 @@ let
     name: pin:
     let
       fetch = pin.variants.${system} or pin.variants.default;
-      src = pkgs.${fetch.fetcher} fetch.args;
+      upstream = pkgs.${fetch.fetcher} fetch.args;
+      src =
+        if pin ? patches then
+          pkgs.applyPatches {
+            src = upstream;
+            patches = map (path: builtins.dirOf lockFile + "/${path}") pin.patches;
+          }
+        else
+          upstream;
       inherit (pin) version;
     in
     {
