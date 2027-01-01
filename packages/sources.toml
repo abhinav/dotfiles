@@ -14,7 +14,10 @@ platforms.x86_64-linux.vars.slug = "x86_64-unknown-linux-gnu"
 fetcher = "fetchFromGitHub"
 url = "https://github.com/aduverger/lumiere"
 ref = "v{version}"
-patches = ["patches/lumiere/001-tmux-extended-keys.patch"]
+patches = [
+    "patches/lumiere/001-tmux-extended-keys.patch",
+    "patches/lumiere/002-review-submit.patch",
+]
 
 [tmux-fastcopy]
 fetcher = "fetchurl"

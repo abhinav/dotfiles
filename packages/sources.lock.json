@@ -69,7 +69,8 @@
   },
   "lumiere": {
     "patches": [
-      "patches/lumiere/001-tmux-extended-keys.patch"
+      "patches/lumiere/001-tmux-extended-keys.patch",
+      "patches/lumiere/002-review-submit.patch"
     ],
     "variants": {
       "default": {

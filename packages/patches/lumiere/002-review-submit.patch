@@ -1,0 +1,434 @@
+lumiere: Submit inline discussions through Retake
+
+Sending feedback for discussion takes it out of Lumiere's queue.
+Exporting the queue on exit therefore misses the decisions made
+in those conversations.
+
+Start an ephemeral Codex session for each Retake review.
+Fork the requested thread when the reviewer supplies one.
+Give it the discussion instructions once and send each new batch
+with its thread IDs and code context.
+
+On `S` in a thread or `q` in the diff, finish any reply in progress
+and ask Codex to summarize the sent feedback.
+Save the final Markdown before detaching, since disconnecting
+interrupts the active turn and ends the session.
+Resolve only threads sent in this review after the handoff succeeds,
+including questions that require no edits.
+Leave drafts and queued comments unsent and their threads open.
+An empty review returns an empty handoff without a model call.
+
+--- a/src/ui/input/mod.rs
++++ b/src/ui/input/mod.rs
+@@ -199,6 +199,11 @@
+                 } else if self.editor_captures_input() {
+                     self.handle_editor_key(key, term_size);
+                     LoopAction::Continue
++                } else if key.code == KeyCode::Char('S')
++                    && self.active_modal.as_ref().is_none_or(Modal::is_thread_view)
++                    && std::env::var_os("RETAKE_SUBMIT").is_some()
++                {
++                    LoopAction::Quit
+                 } else if self.active_modal.is_some() {
+                     self.handle_modal_key(key, term_size)
+                 } else {
+@@ -677,6 +682,9 @@
+                     ));
+                 }
+             }
++            Action::ChooseAgent if std::env::var_os("RETAKE_SUBMIT").is_some() => {
++                self.set_notice("Retake uses a temporary Codex session");
++            }
+             Action::ChooseAgent => {
+                 self.active_modal = Some(agent_picker(&self.agent));
+                 self.agent.request_candidates();
+@@ -745,6 +753,9 @@
+                 let is_ctrl_c =
+                     key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL);
+                 if !(is_ctrl_c && self.clear_active_transient_state()) {
++                    if std::env::var_os("RETAKE_SUBMIT").is_some() {
++                        return LoopAction::Quit;
++                    }
+                     return self.handle_quit_key();
+                 }
+             }
+--- a/src/ui/mod.rs
++++ b/src/ui/mod.rs
+@@ -589,6 +589,30 @@
+         Ok(format!("sent {} to the agent", count_of(sent, "comment")))
+     }
+
++    fn submit_review(&mut self, prompt: &str) -> Result<(), String> {
++        let sessions: Vec<_> = std::iter::once(&mut self.state.session)
++            .chain(
++                self.workspace_session
++                    .iter_mut()
++                    .flat_map(WorkspaceSession::parked_sessions_mut),
++            )
++            .collect();
++        if sessions
++            .iter()
++            .all(|session| session.sent_thread_ids.is_empty())
++        {
++            let path = std::env::var("RETAKE_PLAN").map_err(|e| e.to_string())?;
++            return std::fs::write(path, "").map_err(|e| e.to_string());
++        }
++
++        // The agent reports success only after saving the handoff, even for an empty plan.
++        self.agent.submit_review(prompt)?;
++        for session in sessions {
++            session.resolve_submitted_threads();
++        }
++        Ok(())
++    }
++
+     fn poll_agent_worker(&mut self) {
+         let update = self.agent.poll();
+         if update.candidates_changed || update.status_changed {
+@@ -1071,6 +1095,12 @@
+
+     drop(guard);
+
++    if let Ok(prompt) = std::env::var("RETAKE_SUBMIT") {
++        return app
++            .submit_review(&prompt)
++            .map_err(LumiereError::CommandError);
++    }
++
+     if app.send_annotations_on_exit {
+         app.export_queued_to_stdout()?;
+     }
+--- a/src/session/repo.rs
++++ b/src/session/repo.rs
+@@ -41,6 +41,7 @@
+     pub viewed_hunks: HashMap<String, HashSet<usize>>,
+     stacked_viewed_files: HashMap<String, HashSet<String>>,
+     pub threads: Vec<Thread>,
++    pub(crate) sent_thread_ids: HashSet<String>,
+     pub(super) review_store: Option<ReviewStore>,
+     pub(super) review_store_stamp: Option<StoreStamp>,
+     pub review_store_error: Option<String>,
+@@ -128,6 +129,7 @@
+             viewed_hunks: HashMap::new(),
+             stacked_viewed_files: HashMap::new(),
+             threads: Vec::new(),
++            sent_thread_ids: HashSet::new(),
+             review_store: None,
+             review_store_stamp: None,
+             review_store_error: None,
+--- a/src/session/review.rs
++++ b/src/session/review.rs
+@@ -505,13 +505,40 @@
+     }
+
+     pub fn mark_sent(&mut self, only: Option<(&str, &str)>) -> usize {
++        let (count, ids) = self.change_threads(|threads| {
++            let mut count = 0;
++            let mut ids = Vec::new();
++            for thread in threads {
++                if only.is_some_and(|(id, _)| thread.id != id) {
++                    continue;
++                }
++                let sent = thread.mark_sent(only.map(|(_, comment_id)| comment_id));
++                if sent > 0 {
++                    ids.push(thread.id.clone());
++                    count += sent;
++                }
++            }
++            (count, ids)
++        });
++        self.sent_thread_ids.extend(ids);
++        count
++    }
++
++    pub(crate) fn resolve_submitted_threads(&mut self) {
++        let sent = std::mem::take(&mut self.sent_thread_ids);
++        if sent.is_empty() {
++            return;
++        }
+         self.change_threads(|threads| {
+-            threads
+-                .iter_mut()
+-                .filter(|thread| only.is_none_or(|(thread_id, _)| thread.id == thread_id))
+-                .map(|thread| thread.mark_sent(only.map(|(_, comment_id)| comment_id)))
+-                .sum()
+-        })
++            for thread in threads {
++                if sent.contains(&thread.id)
++                    && thread.draft_count() == 0
++                    && thread.queued_count() == 0
++                {
++                    thread.set_resolved(true);
++                }
++            }
++        });
+     }
+
+     pub fn format_threads_for_export(&self, only_queued: bool) -> String {
+--- a/src/session/workspace.rs
++++ b/src/session/workspace.rs
+@@ -87,6 +87,10 @@
+             }
+         }
+         (sections.join("\n\n"), has_earlier_comments)
++    }
++
++    pub(crate) fn parked_sessions_mut(&mut self) -> impl Iterator<Item = &mut RepoSession> {
++        self.parked_sessions.iter_mut().flatten()
+     }
+
+     pub fn mark_parked_sent(&mut self) -> usize {
+--- a/src/review/agent/mod.rs
++++ b/src/review/agent/mod.rs
+@@ -940,6 +940,10 @@
+                  {earlier_comments}\n\n\
+                  {comments}{trailer}"
+             )
++        }
++        // Retake supplies the reply commands once when it starts the session.
++        PromptMode::ShellCli if std::env::var_os("RETAKE_DISCUSSION").is_some() => {
++            comments.to_owned()
+         }
+         PromptMode::ShellCli => {
+             let lumiere = lumiere_command();
+@@ -1417,6 +1421,29 @@
+         }
+     }
+
++    // Keep the session alive through the last turn. Dropping AgentLink interrupts it.
++    pub(crate) fn submit_review(&self, prompt: &str) -> Result<(), String> {
++        let id = self.attached_id().ok_or("review session disconnected")?;
++        let _ = writeln!(std::io::stderr(), "Preparing handoff…");
++        self.wait_for_reply(id)?;
++        self.host.send_message(id, prompt)?;
++        self.wait_for_reply(id)
++    }
++
++    fn wait_for_reply(&self, id: &str) -> Result<(), String> {
++        loop {
++            let status = self
++                .host
++                .inspect_agent(id)
++                .ok_or("review session disconnected")?;
++            match status.state {
++                AgentState::Idle => return Ok(()),
++                AgentState::Working => thread::sleep(Duration::from_millis(100)),
++                _ => return Err(format_agent_error_notice(&status)),
++            }
++        }
++    }
++
+     /// Re-inspects the target live before pasting so we never type into a shell or blocked prompt.
+     pub fn send_comments(
+         &mut self,
+--- a/src/review/agent/codex_app_server.rs
++++ b/src/review/agent/codex_app_server.rs
+@@ -77,6 +77,8 @@
+     lumiere_turn_ids: HashSet<String>,
+     completed_before_ack: Option<EarlyTurnCompletion>,
+     last_turn_error: Option<String>,
++    // Only the handoff turn collects a response. Discussion replies go to Lumiere.
++    submission: Option<String>,
+     direct_turn_start_id: Option<u64>,
+     queued_turn_start_id: Option<u64>,
+ }
+@@ -91,6 +93,7 @@
+             lumiere_turn_ids: HashSet::new(),
+             completed_before_ack: None,
+             last_turn_error: None,
++            submission: None,
+             direct_turn_start_id: None,
+             queued_turn_start_id: None,
+         }
+@@ -358,6 +361,16 @@
+             .as_ref()
+             .and_then(|id_info| id_info.turn_sandbox_policy.clone());
+
++        let mut params = turn_start_params(&self.info.id, message, sandbox_override.as_ref());
++        let submit = std::env::var("RETAKE_SUBMIT").as_deref() == Ok(message);
++        if submit {
++            params["outputSchema"] = json!({
++                "type": "object",
++                "properties": { "markdown": { "type": "string" } },
++                "required": ["markdown"],
++                "additionalProperties": false
++            });
++        }
+         let req_id = {
+             let mut guard = self.shared.lock().unwrap_or_else(PoisonError::into_inner);
+             if self.rpc.is_closed() {
+@@ -371,6 +384,7 @@
+                     guard.active_turn_id = None;
+                     guard.completed_before_ack = None;
+                     guard.last_turn_error = None;
++                    guard.submission = submit.then(String::new);
+                     guard.direct_turn_start_id = Some(req_id);
+                     req_id
+                 }
+@@ -381,12 +395,9 @@
+             }
+         };
+
+-        let response = self.rpc.call_with_id(
+-            req_id,
+-            "turn/start",
+-            &turn_start_params(&self.info.id, message, sandbox_override.as_ref()),
+-            TURN_START_TIMEOUT,
+-        );
++        let response = self
++            .rpc
++            .call_with_id(req_id, "turn/start", &params, TURN_START_TIMEOUT);
+         match response {
+             Ok(_) => Ok(()),
+             Err(err) => {
+@@ -481,7 +492,9 @@
+
+ impl CodexHarness {
+     pub(super) fn detect(permissions: HeadlessPermissions) -> Option<Self> {
+-        let binary = find_binary_on_path(HARNESS)?;
++        let binary = std::env::var_os("RETAKE_CODEX")
++            .map(PathBuf::from)
++            .or_else(|| find_binary_on_path(HARNESS))?;
+         let ledger = ForkLedger::default_ledger()?;
+         Some(Self {
+             binary,
+@@ -790,7 +803,21 @@
+                 ("thread/resume", Some(record.fork_id.as_str()))
+             }
+         };
+-        let params = self.thread_open_params(&plan.work_dir, &writable_roots, thread_id_param);
++        let mut params = self.thread_open_params(&plan.work_dir, &writable_roots, thread_id_param);
++        let method = if let Ok(instructions) = std::env::var("RETAKE_DISCUSSION") {
++            params["ephemeral"] = json!(true);
++            params["developerInstructions"] = json!(instructions);
++            if let Some(parent) = &plan.parent_id {
++                // Always fork the requested parent, even if the ledger suggests a resume.
++                params["threadId"] = json!(parent);
++                params["excludeTurns"] = json!(true);
++                "thread/fork"
++            } else {
++                "thread/start"
++            }
++        } else {
++            method
++        };
+         let response = match conn.rpc.call(method, &params, SESSION_OP_TIMEOUT) {
+             Ok(resp) => resp,
+             Err(err) => {
+@@ -1217,6 +1244,17 @@
+         return;
+     }
+     match method {
++        "item/completed" => {
++            let Some(item) = params.and_then(|p| p.get("item")) else {
++                return;
++            };
++            if item["type"] == "agentMessage" && item["phase"] != "commentary" {
++                let mut guard = ctx.shared.lock().unwrap_or_else(PoisonError::into_inner);
++                if let Some(text) = &mut guard.submission {
++                    item["text"].as_str().unwrap_or_default().clone_into(text);
++                }
++            }
++        }
+         "turn/started" => {
+             let turn_id = params.and_then(extract_turn_id);
+             let mut guard = ctx.shared.lock().unwrap_or_else(PoisonError::into_inner);
+@@ -1449,6 +1487,15 @@
+     }
+ }
+
++fn save_submission(text: &str) -> Result<(), String> {
++    let value: Value = serde_json::from_str(text).map_err(|e| format!("invalid review: {e}"))?;
++    let markdown = value["markdown"]
++        .as_str()
++        .ok_or("missing review Markdown")?;
++    let path = std::env::var("RETAKE_PLAN").map_err(|e| e.to_string())?;
++    fs::write(path, markdown).map_err(|e| format!("cannot save review: {e}"))
++}
++
+ fn finalize_turn_completion(
+     ctx: &ReaderContext,
+     completed_turn_id: Option<&str>,
+@@ -1480,7 +1527,13 @@
+                     .unwrap_or_else(|| "codex turn failed".to_string());
+                 TurnFinishOutcome::Failed(detail)
+             }
+-            "completed" => TurnFinishOutcome::Succeeded,
++            "completed" => match guard.submission.take() {
++                Some(text) => match save_submission(&text) {
++                    Ok(()) => TurnFinishOutcome::Succeeded,
++                    Err(err) => TurnFinishOutcome::Failed(err),
++                },
++                None => TurnFinishOutcome::Succeeded,
++            },
+             _ => TurnFinishOutcome::Interrupted,
+         };
+         let (waiter, action) = guard.turn.on_turn_finished(outcome);
+--- a/src/ui/tests.rs
++++ b/src/ui/tests.rs
+@@ -4154,3 +4154,65 @@
+     app.handle_event(key(KeyCode::Enter, KeyModifiers::NONE), screen);
+     assert_eq!(current_name(&app), "b.rs");
+ }
++
++#[test]
++fn test_retake_resolves_only_submitted_threads_without_unsent_comments() {
++    use crate::review::{CommentState, ReviewStore, ReviewTarget};
++
++    let (dir, backend) = init_repo_with_diff();
++    let state_dir = TempDir::new().unwrap();
++    let store = ReviewStore::in_state_dir(
++        state_dir.path(),
++        backend.repository_common_dir(),
++        ReviewTarget::branch("retake"),
++    );
++    let host = Arc::new(HeadlessStubHost::new(
++        dir.path().to_path_buf(),
++        AgentState::Idle,
++    ));
++    let open = || {
++        let mut app = test_app(&backend, host.clone(), dir.path());
++        app.state.open_review_store(store.clone(), Some(&backend));
++        attach_stub_headless_session(&mut app, dir.path());
++        app
++    };
++    let mut first = open();
++    let (older, _) = first.state.add_thread(
++        "a.rs".into(),
++        AnnotationTarget::File,
++        "previous review".into(),
++    );
++    first.send_queued(None).unwrap();
++    first.agent.set_target(None);
++    assert!(first.submit_review("submit").is_err());
++    drop(first);
++
++    let mut app = open();
++    assert!(!app.state.session.thread_by_id(&older).unwrap().resolved);
++    let mut add = |body: &str| {
++        app.state
++            .add_thread("a.rs".into(), AnnotationTarget::File, body.into())
++    };
++    let (question, _) = add("Q: Why?");
++    let (draft, _) = add("needs a draft");
++    let (queued, _) = add("needs a follow-up");
++    app.send_queued(None).unwrap();
++    app.state
++        .add_reply_with_state(&draft, "unfinished".into(), CommentState::Draft)
++        .unwrap();
++    app.state.add_reply(&queued, "later".into()).unwrap();
++    let (last, comment) =
++        app.state
++            .add_thread("a.rs".into(), AnnotationTarget::File, "one more".into());
++    app.send_queued(Some((&last, &comment))).unwrap();
++    app.submit_review("submit").unwrap();
++    drop(app);
++
++    let next = open();
++    let resolved = |id: &str| next.state.session.thread_by_id(id).unwrap().resolved;
++    assert!(resolved(&question));
++    assert!(resolved(&last));
++    assert!(!resolved(&older));
++    assert!(!resolved(&draft));
++    assert!(!resolved(&queued));
++}
