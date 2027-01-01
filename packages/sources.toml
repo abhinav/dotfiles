@@ -10,6 +10,12 @@ platforms.aarch64-darwin.vars.slug = "aarch64-apple-darwin"
 platforms.aarch64-linux.vars.slug = "aarch64-unknown-linux-gnu"
 platforms.x86_64-linux.vars.slug = "x86_64-unknown-linux-gnu"
 
+[lumiere]
+fetcher = "fetchFromGitHub"
+url = "https://github.com/aduverger/lumiere"
+ref = "v{version}"
+patches = ["patches/lumiere/001-tmux-extended-keys.patch"]
+
 [tmux-fastcopy]
 fetcher = "fetchurl"
 url = "https://github.com/abhinav/tmux-fastcopy/releases/download/v{version}/tmux-fastcopy_{version}_{slug}.tar.gz"

@@ -67,6 +67,23 @@
     },
     "version": "7014e0a7cd68fe3530e2f58c45740d17e98f05b8"
   },
+  "lumiere": {
+    "patches": [
+      "patches/lumiere/001-tmux-extended-keys.patch"
+    ],
+    "variants": {
+      "default": {
+        "args": {
+          "hash": "sha256-QVyfMT95ljD8+30pSCdG5lShOUeUhkoBZHHlUJmnmyo=",
+          "owner": "aduverger",
+          "repo": "lumiere",
+          "tag": "v0.4.11"
+        },
+        "fetcher": "fetchFromGitHub"
+      }
+    },
+    "version": "0.4.11"
+  },
   "molokai-dark": {
     "variants": {
       "default": {

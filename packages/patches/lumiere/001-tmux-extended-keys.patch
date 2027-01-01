@@ -1,0 +1,80 @@
+lumiere: Negotiate modified keys with tmux
+
+tmux 3.8 handles xterm's modifyOtherKeys request but ignores the Kitty
+keyboard flags. Request level 1 while Lumiere owns the pane so tmux
+can distinguish Shift+Enter from Enter without changing ordinary keys.
+Use extended-keys on and extended-keys-format csi-u in tmux so crossterm
+can decode the modified keys. Keep Kitty negotiation outside tmux.
+
+--- a/src/ui/mod.rs
++++ b/src/ui/mod.rs
+@@ -131,17 +131,27 @@
+         EnableMouseCapture,
+         EnableBracketedPaste
+     )?;
+-    let _ = execute!(
+-        writer,
+-        PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES)
+-    );
++    if std::env::var_os("TMUX").is_some() {
++        // tmux negotiates modified keys via xterm's modifyOtherKeys protocol.
++        // Level 1 distinguishes Shift+Enter while preserving ordinary control keys.
++        let _ = execute!(writer, crossterm::style::Print("\x1b[>4;1m"));
++    } else {
++        let _ = execute!(
++            writer,
++            PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES)
++        );
++    }
+     Ok(())
+ }
+
+ fn restore_writer<W: Write>(writer: &mut W) {
+     let _ = execute!(writer, EndSynchronizedUpdate);
+     let _ = program_status::write_clear(writer);
+-    let _ = execute!(writer, PopKeyboardEnhancementFlags);
++    if std::env::var_os("TMUX").is_some() {
++        let _ = execute!(writer, crossterm::style::Print("\x1b[>4;0m"));
++    } else {
++        let _ = execute!(writer, PopKeyboardEnhancementFlags);
++    }
+     let _ = execute!(
+         writer,
+         DisableBracketedPaste,
+@@ -171,8 +181,8 @@
+     let _ = disable_raw_mode();
+ }
+
+-/// Owns raw mode, alternate screen, mouse capture, bracketed paste, and kitty keyboard
+-/// enhancement flags, restoring the terminal deterministically on drop or panic unwind.
++/// Owns raw mode, alternate screen, mouse capture, bracketed paste, and keyboard
++/// modes, restoring the terminal deterministically on drop or panic unwind.
+ pub struct TerminalGuard {
+     terminal: Terminal<CrosstermBackend<Box<dyn Write + Send>>>,
+ }
+--- a/src/ui/tests.rs
++++ b/src/ui/tests.rs
+@@ -4047,7 +4047,7 @@
+ }
+
+ #[test]
+-fn test_terminal_modes_toggle_bracketed_paste() {
++fn test_terminal_modes_toggle_bracketed_paste_and_modified_keys() {
+     let contains = |haystack: &[u8], needle: &[u8]| {
+         haystack
+             .windows(needle.len())
+@@ -4066,6 +4066,14 @@
+     let mut restored = Vec::new();
+     restore_writer(&mut restored);
+     assert!(contains(&restored, &disable_paste));
++
++    if std::env::var_os("TMUX").is_some() {
++        assert!(contains(&entered, b"\x1b[>4;1m"));
++        assert!(contains(&restored, b"\x1b[>4;0m"));
++    } else {
++        assert!(contains(&entered, b"\x1b[>1u"));
++        assert!(contains(&restored, b"\x1b[<1u"));
++    }
+ }
+
+ #[test]
